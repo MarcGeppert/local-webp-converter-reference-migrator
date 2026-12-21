@@ -127,7 +127,7 @@ final class WDG_WebP_Plugin {
 	 * @param WP_Post $before  Previous post.
 	 */
 	public static function on_post_updated( $post_id, $after, $before ) {
-		if ( ! get_option( 'wdg_webp_enabled' ) ) {
+		if ( ! get_option( 'wdg_webp_enabled' ) || wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
 			return;
 		}
 		if ( $after->post_content !== $before->post_content || $after->post_excerpt !== $before->post_excerpt ) {
@@ -155,7 +155,7 @@ final class WDG_WebP_Plugin {
 	 * @param mixed  $value Option value.
 	 */
 	public static function on_option_changed( $key, $value ) {
-		if ( str_starts_with( $key, 'wdg_webp_' ) || str_starts_with( $key, '_transient_' ) || str_starts_with( $key, '_site_transient_' ) || 'cron' === $key ) {
+		if ( str_starts_with( $key, 'wdg_webp_' ) || str_starts_with( $key, '_transient_' ) || str_starts_with( $key, '_site_transient_' ) || 'cron' === $key || 'rewrite_rules' === $key ) {
 			return;
 		}
 		if ( get_option( 'wdg_webp_enabled' ) && WDG_WebP_References::has_candidates( $value ) ) {
@@ -225,9 +225,11 @@ final class WDG_WebP_Plugin {
 						return array( 'paused' => true );
 					}
 
-					$last = (int) get_option( 'wdg_webp_daily_scan', 0 );
-					if ( $last > 0 && ( time() - $last ) > DAY_IN_SECONDS ) {
-						WDG_WebP_Store::start_scan();
+					$last             = (int) get_option( 'wdg_webp_daily_scan', 0 );
+					$scan             = get_option( 'wdg_webp_scan', array( 'done' => true ) );
+					$scan_in_progress = is_array( $scan ) && empty( $scan['done'] );
+					if ( $last > 0 && ! $scan_in_progress && ( time() - $last ) > DAY_IN_SECONDS ) {
+						WDG_WebP_Store::start_scan( false );
 						update_option( 'wdg_webp_daily_scan', time(), false );
 					}
 
@@ -241,9 +243,10 @@ final class WDG_WebP_Plugin {
 							continue;
 						}
 
-						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name uses the trusted WordPress prefix and a fixed internal suffix; variable data values use prepare().
 						$job = $wpdb->get_row(
 							$wpdb->prepare(
+								// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is strictly whitelisted in WDG_WebP_Store::table().
 								"SELECT * FROM {$t} WHERE status IN ('pending','working') AND available_at <= %d ORDER BY id ASC LIMIT 1",
 								time()
 							),
@@ -271,10 +274,10 @@ final class WDG_WebP_Plugin {
 								$attempt = (int) $job['attempts'] + 1;
 								$status  = ( $e instanceof WDG_WebP_Conflict )
 									? 'conflict'
-									: ( ( $e instanceof DomainException )
-										? 'skipped'
-										: ( str_contains( $e->getMessage(), 'Missing local file' )
-											? 'missing'
+									: ( ( $e instanceof WDG_WebP_Missing_File )
+										? 'missing'
+										: ( ( $e instanceof DomainException )
+											? 'skipped'
 											: ( $attempt >= 3 ? 'error' : 'working' ) ) );
 								WDG_WebP_Store::save_job(
 									(int) $job['id'],
@@ -289,14 +292,14 @@ final class WDG_WebP_Plugin {
 							continue;
 						}
 
-						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name uses the trusted WordPress prefix and a fixed internal suffix; variable data values use prepare().
 						if ( $wpdb->get_var( "SELECT id FROM {$t} WHERE status IN ('pending','working') LIMIT 1" ) ) {
 							break;
 						}
 						if ( self::forward_work_stopped() ) {
 							break;
 						}
-						if ( WDG_WebP_References::sweep_step( 250 ) ) {
+						if ( WDG_WebP_References::sweep_step( 50 ) ) {
 							++$worked;
 							continue;
 						}
@@ -321,9 +324,11 @@ final class WDG_WebP_Plugin {
 	 */
 	private static function forward_work_stopped() {
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Deliberately bypasses object cache to observe live control flags.
 		$rows = $wpdb->get_results( "SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name IN ('wdg_webp_enabled','wdg_webp_paused','wdg_webp_rollback')", ARRAY_A );
 		if ( $wpdb->last_error ) {
-			throw new RuntimeException( 'Cannot read worker control state.' );
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
+			throw new RuntimeException( __( 'Cannot read worker control state.', 'wdg-local-webp-migrator' ) );
 		}
 		$flags = array_column( (array) $rows, 'option_value', 'option_name' );
 		return empty( $flags['wdg_webp_enabled'] ) || ! empty( $flags['wdg_webp_paused'] ) || ! empty( $flags['wdg_webp_rollback'] );
@@ -363,12 +368,13 @@ final class WDG_WebP_Plugin {
 				self::ensure_cron_scheduled();
 				break;
 			default:
-				throw new RuntimeException( 'Unknown action.' );
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
+				throw new RuntimeException( __( 'Unknown action.', 'wdg-local-webp-migrator' ) );
 		}
 	}
 
 	/**
-	 * Register Media -> Local WebP admin page.
+	 * Register Tools -> Local WebP admin page.
 	 */
 	public static function register_menu() {
 		add_management_page(
@@ -381,7 +387,7 @@ final class WDG_WebP_Plugin {
 	}
 
 	/**
-	 * Enqueue dashboard CSS & JS only on our Media submenu screen.
+	 * Enqueue dashboard CSS & JS only on our Tools submenu screen.
 	 *
 	 * @param string $hook Admin page hook.
 	 */
@@ -415,9 +421,11 @@ final class WDG_WebP_Plugin {
 					'originalsNote'    => __( 'Original files stay on disk as safe fallbacks; savings reflect transfer payload reduction, not reclaimed disk space.', 'wdg-local-webp-migrator' ),
 					'refsUpdated'      => __( 'Database fields updated in current sweep:', 'wdg-local-webp-migrator' ),
 					'jobsCompleted'    => __( 'Completed jobs:', 'wdg-local-webp-migrator' ),
+					/* translators: 1: Missing files, 2: Errors, 3: Skipped files, 4: Conflicts. */
 					'breakdown'        => __( 'Missing: %1$d · Errors: %2$d · Skipped: %3$d · Conflicts: %4$d', 'wdg-local-webp-migrator' ),
 					'lastError'        => __( 'Last error:', 'wdg-local-webp-migrator' ),
 					'recentNotices'    => __( 'Recent Notices & Skipped Files', 'wdg-local-webp-migrator' ),
+					/* translators: %d: Media attachment ID. */
 					'attachmentLabel'  => __( 'Attachment #%d', 'wdg-local-webp-migrator' ),
 					'fileLabel'        => __( 'File', 'wdg-local-webp-migrator' ),
 					'sessionExpired'   => __( 'Session expired — please reload the page.', 'wdg-local-webp-migrator' ),
@@ -426,6 +434,17 @@ final class WDG_WebP_Plugin {
 					'retryConnection'  => __( 'Retry connection', 'wdg-local-webp-migrator' ),
 					'rollbackConfirm'  => __( 'Restore recorded WebP database references and attachment metadata? Later manual edits will not be overwritten.', 'wdg-local-webp-migrator' ),
 					'smallerLabel'     => __( 'smaller', 'wdg-local-webp-migrator' ),
+					'statuses'         => array(
+						'pending'      => __( 'Pending', 'wdg-local-webp-migrator' ),
+						'working'      => __( 'Processing', 'wdg-local-webp-migrator' ),
+						'done'         => __( 'Completed', 'wdg-local-webp-migrator' ),
+						'done_warning' => __( 'Completed with notice', 'wdg-local-webp-migrator' ),
+						'skipped'      => __( 'Skipped', 'wdg-local-webp-migrator' ),
+						'missing'      => __( 'Missing file', 'wdg-local-webp-migrator' ),
+						'error'        => __( 'Error', 'wdg-local-webp-migrator' ),
+						'conflict'     => __( 'Conflict', 'wdg-local-webp-migrator' ),
+						'rolled_back'  => __( 'Rolled back', 'wdg-local-webp-migrator' ),
+					),
 				),
 			)
 		);
@@ -489,7 +508,7 @@ final class WDG_WebP_Plugin {
 	}
 
 	/**
-	 * Render Media -> Local WebP dashboard and settings screen.
+	 * Render Tools -> Local WebP dashboard and settings screen.
 	 */
 	public static function render_page() {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -590,10 +609,19 @@ final class WDG_WebP_Plugin {
 
 			<p class="wdg-webp-footer">
 				<?php
-				printf(
-					/* translators: %s: link to Webdesign Geppert */
-					esc_html__( 'Developed by %s · 100%% local WebP conversion without external APIs or credit limits.', 'wdg-local-webp-migrator' ),
-					'<a href="https://webdesign-geppert.de/" target="_blank" rel="noopener noreferrer">Webdesign Geppert</a>'
+				echo wp_kses(
+					sprintf(
+						/* translators: %s: link to Webdesign Geppert */
+						__( 'Developed by %s · 100%% local WebP conversion without external APIs or credit limits.', 'wdg-local-webp-migrator' ),
+						'<a href="https://webdesign-geppert.de/" target="_blank" rel="noopener noreferrer">Webdesign Geppert</a>'
+					),
+					array(
+						'a' => array(
+							'href'   => array(),
+							'target' => array(),
+							'rel'    => array(),
+						),
+					)
 				);
 				?>
 			</p>

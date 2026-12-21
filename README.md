@@ -1,48 +1,54 @@
 # Local WebP Converter & Reference Migrator
 
-Read the [plain-language plugin guide](PLUGIN-GUIDE.md) and [version history](CHANGELOG.md).
+**Version 1.2.0 · Webdesign Geppert**
 
-**Author:** Marc Geppert — [Webdesign Geppert](https://webdesign-geppert.de/)  
-**License:** GPL-2.0-or-later  
-**Requires:** WordPress 6.2+, PHP 8.0+, Imagick or GD with WebP support, InnoDB tables
+## What is this plugin?
 
-100% local, zero-API-key WordPress WebP migration plugin that preserves attachment IDs, updates stored database references safely (including serialized arrays and builder JSON), keeps original files intact, and provides a transactional 1-click rollback.
+A local image-conversion and migration tool for WordPress. It creates WebP versions of eligible images on your own server and updates supported stored references to use them.
 
-## Settings and worker controls
+It also keeps the original files and a database change journal so that migration changes can be rolled back with checks for later edits.
 
-Quality applies when a file is first encoded. Existing conversions are immutable and keep their original quality, including after a retry or rollback. Changing quality does not re-encode old files. The size guard applies to fresh output and cached output before first activation, including at the final checkpoint. Existing active mappings remain unchanged when this setting changes, so published URLs remain valid. If a stricter size setting rejects an unfinished job, its originals, checkpoint and cached output remain available; changing the setting back and retrying can resume it.
+## Who is this for?
 
-Pause and rollback requests are checked from the database before each scan, conversion or reference step. An already running step finishes its atomic work; no later step is started after the worker observes the request. Browser polling stops immediately on an expired session, or after three consecutive connection failures, and offers reload or manual retry. Background cron processing is independent of browser connectivity.
+- WordPress site owners who want to convert existing images without an external conversion service.
+- WooCommerce stores where product image IDs and gallery assignments must remain stable.
+- Agencies handling established sites whose image URLs appear in page-builder data, product descriptions and other stored content.
 
-Attachment metadata uniqueness and exact planned values are checked again under InnoDB repeatable-read range locks during final publication. Concurrent inserts into that attachment's metadata range wait until commit; edits committed before the lock cause a conflict. WordPress does not impose a permanent unique constraint on these metadata keys, so unrelated code can still insert duplicates after the transaction ends. Recursive, excessive-depth or excessive-branch serialized data is rejected without saving a partial rewrite.
+## What does it do?
 
-## WP-CLI Usage
+- Uses a supported local Imagick or GD encoder, with configurable quality and an option to skip output that is not smaller than the original.
+- Preserves attachment IDs and associated information such as alt text and captions.
+- Handles orientation and transparency, and leaves detected animated formats outside the conversion path.
+- Updates supported local image references in content, metadata and options, including serialized values and JSON-escaped URLs.
+- Processes work through a resumable queue with pause, retry and progress reporting.
+- Records database changes and checks for conflicts during publication and rollback.
+- Supports dashboard processing, scheduled processing and a WP-CLI command.
 
-```bash
-wp wdg-webp status
-wp wdg-webp start
-wp wdg-webp run --batches=20 --seconds=8
-wp wdg-webp pause
-wp wdg-webp resume
-wp wdg-webp retry
-wp wdg-webp rollback
-```
+## What benefits does it bring exactly?
+
+| Everyday problem | Practical benefit |
+|---|---|
+| Conversion services charge per image or require external uploads. | Encoding runs locally, without that service's API keys or conversion credits. Hosting resources are still used. |
+| Replacing image attachments could break product galleries. | Existing attachment IDs remain in place. |
+| Old image URLs are embedded inside builder or metadata fields. | Supported reference migration reduces manual URL replacement work. |
+| A large conversion cannot finish in one request. | Checkpointed batches can resume unfinished work. |
+| A later edit changes a value that was previously migrated. | Guarded rollback avoids blindly overwriting that newer value. |
+
+Smaller output files can reduce image transfer size. The actual saving depends on the source image, chosen quality and encoder; some images should be skipped.
+
+## Where do I use it?
+
+Open **Tools / Werkzeuge → Local WebP**. Review the settings and try a small, backed-up sample before a larger migration.
+
+Originals are retained, so conversion needs additional disk space. The plugin is not a CDN, remote-image downloader or replacement for a complete site backup. Changing quality does not re-encode conversions already created. Conflicted rollback entries and uncertain database writes require review. Custom storage or reference formats outside the supported locations need their own check.
+
+**Requirements:** WordPress 6.2+, PHP 8.0+, local writable image storage, a WebP-capable Imagick or GD encoder, and the required transactional database support. WooCommerce is optional. English and formal German interfaces are included.
 
 
-## 1.1.0
+## Release and support
 
-Move the WebP dashboard to Tools and update dashboard redirects.
+Version 1.2.1 is based on the 1.2.0 feature release, with WordPress.org submission preparation.
 
-## Download and installation
+[Report an issue](https://github.com/MarcGeppert/wdg-local-webp-migrator/issues). Do not post passwords or customer data.
 
-Download the plugin ZIP from [GitHub Releases](https://github.com/MarcGeppert/wdg-local-webp-migrator/releases). In WordPress, open **Plugins → Add New → Upload Plugin**, select the ZIP, install it, and activate it. See [the plugin guide](PLUGIN-GUIDE.md) for requirements and use.
-
-## Support and publishing status
-
-Report reproducible problems or feature requests through [GitHub Issues](https://github.com/MarcGeppert/wdg-local-webp-migrator/issues). Include your WordPress, PHP, WooCommerce (if applicable), and plugin versions. Do not include passwords, access tokens, or customer data.
-
-WordPress.org author: [geppert](https://profiles.wordpress.org/geppert/). This repository does not imply WordPress.org directory approval. GitHub releases alone do not enable automatic updates in WordPress.
-
-## License
-
-GPL-2.0-or-later. See [LICENSE](LICENSE) for the GNU GPL version 2 text; the plugin may be used under version 2 or any later version.
+Licensed under GPL-2.0-or-later; see [LICENSE](LICENSE). WordPress.org contributor: [geppert](https://profiles.wordpress.org/geppert/).

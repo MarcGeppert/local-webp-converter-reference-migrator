@@ -2,13 +2,139 @@
 # This file is distributed under the GPL-2.0-or-later.
 
 msgid ""
-msgstr "Project-Id-Version: Local WebP Converter & Reference Migrator 1.1.0\nReport-Msgid-Bugs-To: https://webdesign-geppert.de/plugins/wdg-local-webp-migrator/\nPOT-Creation-Date: 2026-12-20 07:15+0100\nPO-Revision-Date: 2026-12-20 07:15+0100\nLast-Translator: Marc Geppert <marc@webdesign-geppert.com>\nLanguage-Team: Webdesign Geppert\nLanguage: de_DE_formal\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\nX-Domain: wdg-local-webp-migrator\n"
+msgstr ""
+"Project-Id-Version: Local WebP Converter & Reference Migrator 1.2.0\n"
+"Report-Msgid-Bugs-To: https://webdesign-geppert.de/plugins/wdg-local-webp-migrator/\n"
+"POT-Creation-Date: 2026-12-21 16:00+0100\n"
+"PO-Revision-Date: 2026-12-21 16:00+0100\n"
+"Last-Translator: Marc Geppert <marc@webdesign-geppert.com>\n"
+"Language-Team: Webdesign Geppert\n"
+"Language: de_DE_formal\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: wdg-local-webp-migrator\n"
+
+msgid "Unsafe uploads path."
+msgstr "Unsicherer Uploads-Pfad."
+
+msgid "Missing local file: %s"
+msgstr "Fehlende lokale Datei: %s"
+
+msgid "Local file path is outside the uploads directory."
+msgstr "Der lokale Dateipfad liegt außerhalb des Uploads-Verzeichnisses."
+
+msgid "Invalid output directory."
+msgstr "Ungültiges Ausgabeverzeichnis."
+
+msgid "Invalid image: %s"
+msgstr "Ungültiges Bild: %s"
+
+msgid "Image exceeds processing limit: %s"
+msgstr "Das Bild überschreitet das Verarbeitungslimit: %s"
+
+msgid "Animated image retained: %s"
+msgstr "Animiertes Bild beibehalten: %s"
+
+msgid "Skipped because WebP output was not smaller than original: %s"
+msgstr "Übersprungen, da die WebP-Ausgabe nicht kleiner als das Original war: %s"
+
+msgid "Previously converted output is missing or changed: %s"
+msgstr "Eine zuvor konvertierte Ausgabedatei fehlt oder wurde geändert: %s"
+
+msgid "Neither Imagick nor GD WebP encoding is available on this server."
+msgstr "Auf diesem Server steht weder Imagick- noch GD-WebP-Kodierung zur Verfügung."
+
+msgid "Output collision without matching conversion record: %s"
+msgstr "Ausgabekollision ohne zugehörigen Konvertierungseintrag: %s"
+
+msgid "Cannot create temporary output file."
+msgstr "Temporäre Ausgabedatei konnte nicht erstellt werden."
+
+msgid "WebP verification failed."
+msgstr "WebP-Überprüfung fehlgeschlagen."
+
+msgid "Source changed during conversion."
+msgstr "Die Quelldatei wurde während der Konvertierung geändert."
+
+msgid "Cannot publish converted file."
+msgstr "Die konvertierte Datei konnte nicht veröffentlicht werden."
+
+msgid "Cannot save conversion mapping."
+msgstr "Die Konvertierungszuordnung konnte nicht gespeichert werden."
+
+msgid "Imagick WebP encoder failed."
+msgstr "Der Imagick-WebP-Encoder ist fehlgeschlagen."
+
+msgid "Image exceeds available PHP memory."
+msgstr "Das Bild überschreitet den verfügbaren PHP-Arbeitsspeicher."
+
+msgid "GD cannot decode %s"
+msgstr "GD kann %s nicht dekodieren"
+
+msgid "GD could not allocate image canvas."
+msgstr "GD konnte keine Bildfläche reservieren."
+
+msgid "GD WebP encoder failed."
+msgstr "Der GD-WebP-Encoder ist fehlgeschlagen."
+
+msgid "GD EXIF reflection failed."
+msgstr "Die GD-EXIF-Spiegelung ist fehlgeschlagen."
+
+msgid "GD EXIF rotation failed."
+msgstr "Die GD-EXIF-Drehung ist fehlgeschlagen."
+
+msgid "Cannot read attachment metadata."
+msgstr "Medien-Metadaten konnten nicht gelesen werden."
+
+msgid "Duplicate attachment metadata: %s"
+msgstr "Doppelte Medien-Metadaten: %s"
+
+msgid "Attachment no longer exists."
+msgstr "Das Medium existiert nicht mehr."
+
+msgid "Already WebP."
+msgstr "Bereits im WebP-Format."
+
+msgid "Attachment has no local file record."
+msgstr "Das Medium besitzt keinen lokalen Dateieintrag."
+
+msgid "Invalid attachment metadata."
+msgstr "Ungültige Medien-Metadaten."
+
+msgid "Main image has not been converted."
+msgstr "Das Hauptbild wurde nicht konvertiert."
+
+msgid "Image changed after its conversion checkpoint: %s"
+msgstr "Das Bild wurde nach seinem Konvertierungs-Prüfpunkt geändert: %s"
+
+msgid "Cannot start attachment transaction."
+msgstr "Die Medien-Transaktion konnte nicht gestartet werden."
+
+msgid "Cannot lock attachment metadata."
+msgstr "Die Medien-Metadaten konnten nicht gesperrt werden."
+
+msgid "Attachment metadata changed after planning: %s"
+msgstr "Die Medien-Metadaten wurden nach der Planung geändert: %s"
+
+msgid "Cannot activate URL mapping."
+msgstr "Die URL-Zuordnung konnte nicht aktiviert werden."
+
+msgid "Commit failed."
+msgstr "Transaktionsabschluss (Commit) fehlgeschlagen."
 
 msgid "Every Minute (Local WebP Queue)"
 msgstr "Jede Minute (Lokale WebP-Warteschlange)"
 
 msgid "Worker interrupted three times; please check PHP memory and execution limits."
 msgstr "Der Hintergrundprozess wurde dreimal unterbrochen; bitte prüfen Sie die PHP-Speicher- und Laufzeitlimits."
+
+msgid "Cannot read worker control state."
+msgstr "Der Steuerungsstatus des Hintergrundprozesses konnte nicht gelesen werden."
+
+msgid "Unknown action."
+msgstr "Unbekannte Aktion."
 
 msgid "Local WebP Migrator"
 msgstr "Lokaler WebP-Migrator"
@@ -97,6 +223,33 @@ msgstr "Möchten Sie die protokollierten WebP-Datenbankverweise und Medien-Metad
 msgid "smaller"
 msgstr "kleiner"
 
+msgid "Pending"
+msgstr "Ausstehend"
+
+msgid "Processing"
+msgstr "In Bearbeitung"
+
+msgid "Completed"
+msgstr "Abgeschlossen"
+
+msgid "Completed with notice"
+msgstr "Mit Hinweis abgeschlossen"
+
+msgid "Skipped"
+msgstr "Übersprungen"
+
+msgid "Missing file"
+msgstr "Fehlende Datei"
+
+msgid "Error"
+msgstr "Fehler"
+
+msgid "Conflict"
+msgstr "Konflikt"
+
+msgid "Rolled back"
+msgstr "Zurückgesetzt"
+
 msgid "Insufficient permissions."
 msgstr "Unzureichende Berechtigungen."
 
@@ -181,14 +334,92 @@ msgstr "Einstellungen speichern"
 msgid "Developed by %s · 100%% local WebP conversion without external APIs or credit limits."
 msgstr "Entwickelt von %s · 100 %% lokale WebP-Konvertierung ohne externe APIs oder Kontingentgrenzen."
 
+msgid "Transactional InnoDB table required: %s"
+msgstr "Transaktionale InnoDB-Tabelle erforderlich: %s"
+
+msgid "Invalid SQL identifier."
+msgstr "Ungültiger SQL-Bezeichner."
+
 msgid "Reference transaction could not start. Retry the reference sweep."
-msgstr "Die Transaktion zur Aktualisierung der Verweise konnte nicht gestartet werden. Starten Sie den Verweis-Durchlauf erneut."
+msgstr "Die Transaktion zur Aktualisierung der Verweise konnte nicht gestartet werden. Bitte starten Sie den Verweis-Durchlauf erneut."
+
+msgid "Record changed during processing: %1$s #%2$d %3$s"
+msgstr "Datensatz wurde während der Verarbeitung geändert: %1$s #%2$d %3$s"
+
+msgid "Reference recovery journal could not be saved."
+msgstr "Das Wiederherstellungsprotokoll für Verweise konnte nicht gespeichert werden."
 
 msgid "Reference commit could not be confirmed. Retry the reference sweep."
-msgstr "Der Abschluss der Verweis-Transaktion konnte nicht bestätigt werden. Starten Sie den Verweis-Durchlauf erneut."
+msgstr "Der Abschluss der Verweis-Transaktion konnte nicht bestätigt werden. Bitte starten Sie den Verweis-Durchlauf erneut."
+
+msgid "Image reference mappings could not be read. Retry the reference sweep."
+msgstr "Die Bildverweis-Zuordnungen konnten nicht gelesen werden. Bitte starten Sie den Verweis-Durchlauf erneut."
+
+msgid "Image reference exceeds the replacement limit."
+msgstr "Ein Bildverweis überschreitet das Ersetzungslimit."
+
+msgid "Image reference replacement failed."
+msgstr "Die Ersetzung der Bildverweise ist fehlgeschlagen."
+
+msgid "Nested reference data exceeds depth limit."
+msgstr "Verschachtelte Verweisdaten überschreiten das Tiefenlimit."
+
+msgid "Invalid or excessively nested serialized reference data."
+msgstr "Ungültige oder zu tief verschachtelte serialisierte Verweisdaten."
+
+msgid "Nested reference data exceeds inspection limit."
+msgstr "Verschachtelte Verweisdaten überschreiten das Prüflimit."
+
+msgid "Skipped unreadable reference (%1$s #%2$d %3$s): %4$s"
+msgstr "Nicht lesbarer Verweis übersprungen (%1$s #%2$d %3$s): %4$s"
+
+msgid "Rollback journal could not be read. Retry rollback."
+msgstr "Das Wiederherstellungsprotokoll konnte nicht gelesen werden. Bitte starten Sie die Wiederherstellung erneut."
+
+msgid "Invalid journal identifier."
+msgstr "Ungültiger Protokoll-Bezeichner."
+
+msgid "Rollback target could not be read. Retry rollback."
+msgstr "Das Wiederherstellungsziel konnte nicht gelesen werden. Bitte starten Sie die Wiederherstellung erneut."
+
+msgid "Rollback conflict could not be recorded. Retry rollback."
+msgstr "Ein Wiederherstellungskonflikt konnte nicht protokolliert werden. Bitte starten Sie die Wiederherstellung erneut."
+
+msgid "Rollback transaction could not start."
+msgstr "Die Wiederherstellungs-Transaktion konnte nicht gestartet werden."
+
+msgid "Rollback changed concurrently."
+msgstr "Der Datensatz wurde während der Wiederherstellung gleichzeitig geändert."
+
+msgid "Rollback commit could not be confirmed. Retry rollback."
+msgstr "Der Abschluss der Wiederherstellungs-Transaktion konnte nicht bestätigt werden. Bitte starten Sie die Wiederherstellung erneut."
+
+msgid "Rollback completion transaction could not start."
+msgstr "Die Abschlusstransaktion der Wiederherstellung konnte nicht gestartet werden."
+
+msgid "Rollback completion could not be saved. Retry rollback."
+msgstr "Der Abschluss der Wiederherstellung konnte nicht gespeichert werden. Bitte starten Sie die Wiederherstellung erneut."
+
+msgid "Rollback completion flag could not be saved. Retry rollback."
+msgstr "Der Abschlussstatus der Wiederherstellung konnte nicht gespeichert werden. Bitte starten Sie die Wiederherstellung erneut."
+
+msgid "Conversion could not be queued. Retry the media scan."
+msgstr "Die Konvertierung konnte nicht eingereiht werden. Bitte starten Sie den Medienscan erneut."
+
+msgid "Conversion queue entry could not be confirmed. Retry the media scan."
+msgstr "Der Warteschlangeneintrag für die Konvertierung konnte nicht bestätigt werden. Bitte starten Sie den Medienscan erneut."
+
+msgid "Conversion queue refresh failed. Retry the media scan."
+msgstr "Die Aktualisierung der Konvertierungswarteschlange ist fehlgeschlagen. Bitte starten Sie den Medienscan erneut."
 
 msgid "The media scan could not reset the conversion queue. Please try again."
 msgstr "Der Medienscan konnte die Konvertierungswarteschlange nicht zurücksetzen. Bitte versuchen Sie es erneut."
+
+msgid "Media library scan failed: %s"
+msgstr "Mediathek-Scan fehlgeschlagen: %s"
+
+msgid "Queue checkpoint failed: %s"
+msgstr "Warteschlangen-Prüfpunkt fehlgeschlagen: %s"
 
 msgid "The conversion queue could not be reset for retry. Please try again."
 msgstr "Die Konvertierungswarteschlange konnte für den erneuten Versuch nicht zurückgesetzt werden. Bitte versuchen Sie es erneut."

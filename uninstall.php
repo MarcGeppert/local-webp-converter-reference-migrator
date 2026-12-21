@@ -39,7 +39,7 @@ if ( is_array( $settings ) && ! empty( $settings['delete_data_on_uninstall'] ) )
 	global $wpdb;
 	foreach ( array( 'jobs', 'maps', 'journal' ) as $suffix ) {
 		$table = $wpdb->prefix . 'wdg_webp_' . $suffix;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name uses the trusted WordPress prefix and a fixed internal suffix; variable data values use prepare().
 		$wpdb->query( "DROP TABLE IF EXISTS `{$table}`" );
 	}
 }

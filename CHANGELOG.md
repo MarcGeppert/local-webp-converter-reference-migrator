@@ -1,4 +1,8 @@
-# Local WebP Converter & Reference Migrator — changes from 1.0.0 to 1.1.0
+# Local WebP Converter & Reference Migrator — Changelog
+
+## 1.2.1 — WordPress.org submission preparation
+
+Prepare WordPress.org submission metadata, correct the contributor account, include the GPL license, and tidy release documentation. Preserve the 1.2.0 feature fixes.
 
 ## 1.0.0 — initial build
 
@@ -33,10 +37,17 @@ The migration now distinguishes a completed step from a step that merely attempt
 
 Moved the dashboard to Tools / Werkzeuge and updated its redirects.
 
+## 1.2.0 — reliability, streaming image checks, and bounded sweeps
+
+- Prevented reference-sweep deadlocks on corrupt, deeply nested, or oversized serialized rows by skipping unreadable columns with a notice while always advancing the cursor, and trimming serialized values before `'b:0;'` checks.
+- Fixed URL lookbehind and boundary patterns so HTML-entity-encoded (`&quot;...&quot;`) and pipe-delimited (`a.jpg|https://...`) URLs rewrite cleanly while foreign hosts and non-default ports remain untouched.
+- Bounded reference sweeps to 50 rows per step over primary-key windows with sparse-gap fast-forwarding, replaced the `postmeta` order subquery with a `LEFT JOIN`, and removed quadratic path merging.
+- Rewrote animated image detection to bypass JPEG/BMP/TIFF immediately and stream-parse PNG chunk headers, GIF frames (64 KB buffer), and AVIF/HEIF headers (128 bytes) without loading large files into RAM.
+- Added Imagick CMYK-to-sRGB conversion before `stripImage()`, safe frame-0 handling for multi-frame TIFF/ICO files, and refreshed `_wp_attachment_metadata` width/height after EXIF orientation rotation.
+- Freed raw GD image buffers immediately after decoding, guarded canvas allocation, switched sibling crop discovery to `DirectoryIterator` for bracketed filenames, preserved active `maps` rows on upsert, and kept non-main thumbnail `skip_if_larger` failures as warnings instead of aborting the attachment.
+- Added explicit WordPress core table whitelisting and stale-state cleanup to rollback, prevented daily scans from interrupting in-progress scans or re-queuing rolled-back jobs, and skipped post revisions, autosaves, and `rewrite_rules`.
+- Stopped dashboard polling when idle, added styling for connection notices and localized status badges, moved `load_plugin_textdomain()` to `init`, improved PHPCS/PCP compliance, and localized runtime error/status strings in English and formal German (`Sie`).
+
 ## What remains deliberately unchanged
 
 Original image files remain on disk. Existing conversions keep the quality with which they were encoded. Rollback checks for newer edits instead of blindly overwriting them. A lost database connection during commit can still leave an uncertain outcome; the plugin reports that uncertainty for review.
-
-## Documentation delivery
-
-Added the human guide and this history. Executable behavior remains the verified 1.1.0 build.

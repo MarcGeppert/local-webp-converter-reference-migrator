@@ -1,11 +1,10 @@
 <?php
 /**
  * Plugin Name:       Local WebP Converter & Reference Migrator
- * Plugin URI:        https://webdesign-geppert.de/plugins/wdg-local-webp-migrator/
+ * Plugin URI:        https://github.com/MarcGeppert/wdg-local-webp-migrator
  * Description:       Convert local WordPress media to WebP using Imagick or GD with zero API keys or SaaS limits, preserve attachment IDs, rewrite stored DB references transactionally, and support 1-click guarded rollback.
- * Version:           1.1.0
+ * Version:           1.2.1
  * Requires at least: 6.2
- * Tested up to:      7.1
  * Requires PHP:      8.0
  * Author:            Webdesign Geppert
  * Author URI:        https://webdesign-geppert.de/
@@ -23,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WDG_WEBP_VERSION', '1.1.0' );
+define( 'WDG_WEBP_VERSION', '1.2.1' );
 define( 'WDG_WEBP_FILE', __FILE__ );
 define( 'WDG_WEBP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WDG_WEBP_URL', plugin_dir_url( __FILE__ ) );
@@ -88,13 +87,16 @@ register_deactivation_hook(
 );
 
 add_action(
-	'plugins_loaded',
+	'init',
 	static function () {
+		// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- Register bundled translations on init for ZIP/GitHub installs; no remote translation dependency.
 		load_plugin_textdomain(
 			'wdg-local-webp-migrator',
 			false,
 			dirname( plugin_basename( __FILE__ ) ) . '/languages'
 		);
-		WDG_WebP_Plugin::boot();
-	}
+	},
+	0
 );
+
+add_action( 'plugins_loaded', array( 'WDG_WebP_Plugin', 'boot' ) );

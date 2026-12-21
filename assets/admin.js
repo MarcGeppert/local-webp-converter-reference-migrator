@@ -119,13 +119,21 @@
       el('h4', '', i18n.recentNotices || 'Recent Notices', box);
       var table = el('table', 'widefat striped', null, box);
       var tbody = el('tbody', '', null, table);
+      var statusLabels = i18n.statuses || {};
       s.recent_reports.forEach(function (r) {
         var tr = el('tr', '', null, tbody);
         var label = r.attachment_id
           ? (i18n.attachmentLabel || 'Attachment #%d').replace('%d', String(r.attachment_id))
           : i18n.fileLabel || 'File';
         el('td', '', label, tr);
-        el('td', '', r.status || '', tr);
+        var statusKey = String(r.status || '');
+        var statusTd = el('td', '', null, tr);
+        el(
+          'span',
+          'wdg-webp-badge wdg-webp-badge-' + statusKey.replace(/[^a-z0-9_-]/gi, ''),
+          statusLabels[statusKey] || statusKey,
+          statusTd
+        );
         el('td', '', r.message || '', tr);
       });
     }
@@ -183,7 +191,9 @@
       setTimeout(poll, 5000 * Math.pow(2, failures - 1));
       return;
     }
-    setTimeout(poll, activeWork ? 2500 : 10000);
+    if (activeWork) {
+      setTimeout(poll, 2500);
+    }
   }
 
   if (activeWork) {

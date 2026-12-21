@@ -4,11 +4,11 @@ Tags: webp, image optimization, media library, performance, local
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.1.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Convert local WordPress media to WebP using Imagick or GD with zero API limits, preserved attachment IDs, transactional DB migration, and 1-click rollback.
+Convert local media to WebP, preserve attachment IDs, update stored references, and roll back supported migrations.
 
 == Description ==
 
@@ -63,6 +63,19 @@ A media scan stops before advancing its checkpoint when queue storage fails. Upl
 Relative uploads paths and the configured hostname are supported. Standard HTTP and HTTPS URLs, including their explicit default ports, remain compatible. A non-default port must match the configured uploads URL, so another service on the same hostname is not rewritten.
 
 == Changelog ==
+
+= 1.2.1 =
+* Prepare WordPress.org submission metadata, correct the contributor account, include the GPL license, and tidy release documentation. Preserve the 1.2.0 feature fixes.
+
+= 1.2.0 =
+* Hardened reference sweeps against corrupt or deeply nested serialized rows: unreadable values are logged and skipped without stalling the cursor, and trimmed `'b:0;'` boolean values are preserved.
+* Fixed reference URL boundary matching so HTML-entity-encoded attributes (`&quot;...&quot;`) and pipe-delimited builder lists (`a.jpg|https://...`) rewrite reliably while foreign-host URLs stay untouched.
+* Bounded reference sweep queries by primary-key windows (50 rows per batch), replaced `postmeta` order subqueries with a `LEFT JOIN`, and eliminated quadratic path merging.
+* Switched animated PNG/GIF/AVIF/HEIF detection to bounded streaming header/chunk parsing (with instant bypass for JPEG/BMP/TIFF) to eliminate memory spikes and APNG false positives.
+* Improved Imagick encoding with CMYK-to-sRGB conversion prior to metadata stripping, safe frame-0 extraction for multi-frame TIFF/ICO inputs, and updated `_wp_attachment_metadata` dimensions after EXIF auto-rotation.
+* Improved GD memory release, bracketed filename sibling discovery via `DirectoryIterator`, non-destructive `maps` upsert, per-thumbnail `skip_if_larger` handling, and dedicated missing-file exception status mapping.
+* Hardened rollback with explicit core table whitelisting and post-rollback state cleanup; prevented daily scans from resetting active scans or rolled-back jobs; ignored post revisions, autosaves, and `rewrite_rules`.
+* Stopped idle dashboard polling once active work finishes, styled connection notices and localized status badges, moved textdomain loading to `init`, and added complete formal German (`Sie`) translations for runtime notices.
 
 = 1.1.0 =
 * Move the WebP dashboard to Tools and update dashboard redirects.

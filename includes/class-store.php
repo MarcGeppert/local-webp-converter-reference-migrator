@@ -140,9 +140,10 @@ final class WDG_WebP_Store {
 		$t   = self::table( 'jobs' );
 		$now = gmdate( 'Y-m-d H:i:s' );
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is strictly whitelisted in self::table().
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name uses the trusted WordPress prefix and a fixed internal suffix; variable data values use prepare().
 		$inserted = $wpdb->query(
 			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is strictly whitelisted in self::table().
 				"INSERT IGNORE INTO {$t} (item_key, attachment_id, source_path, status, available_at, updated_at)
 				 VALUES (%s, %d, %s, 'pending', %d, %s)",
 				$key,
@@ -152,16 +153,24 @@ final class WDG_WebP_Store {
 				$now
 			)
 		);
-		if ( false === $inserted ) { throw new RuntimeException( 'Conversion could not be queued. Retry the media scan.' ); }
+		if ( false === $inserted ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
+			throw new RuntimeException( __( 'Conversion could not be queued. Retry the media scan.', 'wdg-local-webp-migrator' ) );
+		}
 		if ( 0 === $inserted ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name uses the trusted WordPress prefix and a fixed internal suffix; variable data values use prepare().
 			$existing = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$t} WHERE item_key = %s", $key ) );
-			if ( ! $existing || $wpdb->last_error ) { throw new RuntimeException( 'Conversion queue entry could not be confirmed. Retry the media scan.' ); }
+			if ( ! $existing || $wpdb->last_error ) {
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
+				throw new RuntimeException( __( 'Conversion queue entry could not be confirmed. Retry the media scan.', 'wdg-local-webp-migrator' ) );
+			}
 		}
 
 		if ( $refresh ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name uses the trusted WordPress prefix and a fixed internal suffix; variable data values use prepare().
 			$refreshed = $wpdb->query(
 				$wpdb->prepare(
+					// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is strictly whitelisted in self::table().
 					"UPDATE {$t}
 					 SET plan = IF(status IN ('done','done_warning','rolled_back'), NULL, plan),
 					     attempts = IF(status IN ('done','done_warning','rolled_back'), 0, attempts),
@@ -172,7 +181,10 @@ final class WDG_WebP_Store {
 					$key
 				)
 			);
-			if ( false === $refreshed ) { throw new RuntimeException( 'Conversion queue refresh failed. Retry the media scan.' ); }
+			if ( false === $refreshed ) {
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
+				throw new RuntimeException( __( 'Conversion queue refresh failed. Retry the media scan.', 'wdg-local-webp-migrator' ) );
+			}
 		}
 
 		WDG_WebP_Plugin::ensure_cron_scheduled();
@@ -180,20 +192,26 @@ final class WDG_WebP_Store {
 
 	/**
 	 * Begin a full media library scan and resume conversion queue.
+	 *
+	 * @param bool $reset_rolled_back Whether to re-queue previously rolled-back jobs.
 	 */
-	public static function start_scan() {
+	public static function start_scan( $reset_rolled_back = true ) {
 		global $wpdb;
-		$jobs = self::table( 'jobs' );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$reset = $wpdb->query(
-			$wpdb->prepare(
-				"UPDATE {$jobs} SET status = %s, plan = NULL, attempts = 0, available_at = 0 WHERE status = %s",
-				'pending',
-				'rolled_back'
-			)
-		);
-		if ( false === $reset ) {
-			throw new RuntimeException( __( 'The media scan could not reset the conversion queue. Please try again.', 'wdg-local-webp-migrator' ) );
+		if ( $reset_rolled_back ) {
+			$jobs = self::table( 'jobs' );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name uses the trusted WordPress prefix and a fixed internal suffix; variable data values use prepare().
+			$reset = $wpdb->query(
+				$wpdb->prepare(
+					// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is strictly whitelisted in self::table().
+					"UPDATE {$jobs} SET status = %s, plan = NULL, attempts = 0, available_at = 0 WHERE status = %s",
+					'pending',
+					'rolled_back'
+				)
+			);
+			if ( false === $reset ) {
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
+				throw new RuntimeException( __( 'The media scan could not reset the conversion queue. Please try again.', 'wdg-local-webp-migrator' ) );
+			}
 		}
 		update_option(
 			'wdg_webp_scan',
@@ -227,20 +245,31 @@ final class WDG_WebP_Store {
 		$marks  = implode( ',', array_fill( 0, count( $mimes ), '%s' ) );
 
 		$params = array_merge( array( $cursor ), $mimes );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Paginated media library scan.
 		$rows = $wpdb->get_col(
 			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Dynamic placeholder list built from whitelisted MIME array.
+				// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- SQL structure uses internal identifiers and generated placeholders only; all data values are supplied to prepare().
 				"SELECT ID FROM {$wpdb->posts}
 				 WHERE ID > %d AND post_type = 'attachment' AND post_status <> 'trash'
 				   AND post_mime_type IN ({$marks})
 				 ORDER BY ID ASC
 				 LIMIT 250",
+				 // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$params
 			)
 		);
 
 		if ( $wpdb->last_error ) {
-			throw new RuntimeException( 'Media library scan failed: ' . $wpdb->last_error );
+			// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
+			throw new RuntimeException(
+				sprintf(
+					/* translators: %s: database error message */
+					__( 'Media library scan failed: %s', 'wdg-local-webp-migrator' ),
+					$wpdb->last_error
+				)
+			);
+			// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 		}
 
 		foreach ( (array) $rows as $id ) {
@@ -288,7 +317,7 @@ final class WDG_WebP_Store {
 		}
 		global $wpdb;
 		$t = self::table( 'jobs' );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name uses the trusted WordPress prefix and a fixed internal suffix; variable data values use prepare().
 		$has_job = (bool) $wpdb->get_var( "SELECT id FROM {$t} WHERE status IN ('pending','working') LIMIT 1" );
 		return $has_job;
 	}
@@ -305,7 +334,7 @@ final class WDG_WebP_Store {
 		}
 		global $wpdb;
 		$m = self::table( 'maps' );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name uses the trusted WordPress prefix and a fixed internal suffix; variable data values use prepare().
 		$exists = (bool) $wpdb->get_var( "SELECT 1 FROM {$m} WHERE active = 1 LIMIT 1" );
 		set_transient( 'wdg_webp_has_maps', $exists ? '1' : '0', 10 * MINUTE_IN_SECONDS );
 		return $exists;
@@ -351,13 +380,13 @@ final class WDG_WebP_Store {
 		$r = self::table( 'journal' );
 
 		$scan = get_option( 'wdg_webp_scan', array( 'done' => true ) );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name uses the trusted WordPress prefix and a fixed internal suffix; variable data values use prepare().
 		$jobs_rows = $wpdb->get_results( "SELECT status, COUNT(*) AS count FROM {$j} GROUP BY status", ARRAY_A );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name uses the trusted WordPress prefix and a fixed internal suffix; variable data values use prepare().
 		$files_row = $wpdb->get_row( "SELECT COUNT(*) AS converted, SUM(old_bytes) AS original_bytes, SUM(new_bytes) AS webp_bytes FROM {$m} WHERE active = 1", ARRAY_A );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name uses the trusted WordPress prefix and a fixed internal suffix; variable data values use prepare().
 		$journal_rows = $wpdb->get_results( "SELECT status, COUNT(*) AS count FROM {$r} GROUP BY status", ARRAY_A );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name uses the trusted WordPress prefix and a fixed internal suffix; variable data values use prepare().
 		$reports = $wpdb->get_results( "SELECT id, attachment_id, status, message FROM {$j} WHERE message IS NOT NULL AND message <> '' ORDER BY updated_at DESC LIMIT 20", ARRAY_A );
 
 		return array(
@@ -391,7 +420,15 @@ final class WDG_WebP_Store {
 		$fields['updated_at'] = gmdate( 'Y-m-d H:i:s' );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		if ( false === $wpdb->update( self::table( 'jobs' ), $fields, array( 'id' => absint( $id ) ) ) ) {
-			throw new RuntimeException( 'Queue checkpoint failed: ' . $wpdb->last_error );
+			// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
+			throw new RuntimeException(
+				sprintf(
+					/* translators: %s: database error message */
+					__( 'Queue checkpoint failed: %s', 'wdg-local-webp-migrator' ),
+					$wpdb->last_error
+				)
+			);
+			// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 		}
 	}
 
@@ -401,8 +438,9 @@ final class WDG_WebP_Store {
 	public static function retry() {
 		global $wpdb;
 		$t = self::table( 'jobs' );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name uses the trusted WordPress prefix and a fixed internal suffix; variable data values use prepare().
 		if ( false === $wpdb->query( "UPDATE {$t} SET status = 'pending', plan = NULL, attempts = 0, available_at = 0 WHERE status IN ('missing','error','conflict','skipped')" ) ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
 			throw new RuntimeException( __( 'The conversion queue could not be reset for retry. Please try again.', 'wdg-local-webp-migrator' ) );
 		}
 		update_option( 'wdg_webp_paused', 0, false );
