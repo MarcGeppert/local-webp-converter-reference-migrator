@@ -155,14 +155,14 @@ final class WDG_WebP_Store {
 		);
 		if ( false === $inserted ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-			throw new RuntimeException( __( 'Conversion could not be queued. Retry the media scan.', 'wdg-local-webp-migrator' ) );
+			throw new RuntimeException( __( 'Conversion could not be queued. Retry the media scan.', 'local-webp-converter-reference-migrator' ) );
 		}
 		if ( 0 === $inserted ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name uses the trusted WordPress prefix and a fixed internal suffix; variable data values use prepare().
 			$existing = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$t} WHERE item_key = %s", $key ) );
 			if ( ! $existing || $wpdb->last_error ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new RuntimeException( __( 'Conversion queue entry could not be confirmed. Retry the media scan.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Conversion queue entry could not be confirmed. Retry the media scan.', 'local-webp-converter-reference-migrator' ) );
 			}
 		}
 
@@ -183,7 +183,7 @@ final class WDG_WebP_Store {
 			);
 			if ( false === $refreshed ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new RuntimeException( __( 'Conversion queue refresh failed. Retry the media scan.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Conversion queue refresh failed. Retry the media scan.', 'local-webp-converter-reference-migrator' ) );
 			}
 		}
 
@@ -210,7 +210,7 @@ final class WDG_WebP_Store {
 			);
 			if ( false === $reset ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new RuntimeException( __( 'The media scan could not reset the conversion queue. Please try again.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'The media scan could not reset the conversion queue. Please try again.', 'local-webp-converter-reference-migrator' ) );
 			}
 		}
 		update_option(
@@ -265,7 +265,7 @@ final class WDG_WebP_Store {
 			throw new RuntimeException(
 				sprintf(
 					/* translators: %s: database error message */
-					__( 'Media library scan failed: %s', 'wdg-local-webp-migrator' ),
+					__( 'Media library scan failed: %s', 'local-webp-converter-reference-migrator' ),
 					$wpdb->last_error
 				)
 			);
@@ -424,7 +424,7 @@ final class WDG_WebP_Store {
 			throw new RuntimeException(
 				sprintf(
 					/* translators: %s: database error message */
-					__( 'Queue checkpoint failed: %s', 'wdg-local-webp-migrator' ),
+					__( 'Queue checkpoint failed: %s', 'local-webp-converter-reference-migrator' ),
 					$wpdb->last_error
 				)
 			);
@@ -441,7 +441,7 @@ final class WDG_WebP_Store {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name uses the trusted WordPress prefix and a fixed internal suffix; variable data values use prepare().
 		if ( false === $wpdb->query( "UPDATE {$t} SET status = 'pending', plan = NULL, attempts = 0, available_at = 0 WHERE status IN ('missing','error','conflict','skipped')" ) ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-			throw new RuntimeException( __( 'The conversion queue could not be reset for retry. Please try again.', 'wdg-local-webp-migrator' ) );
+			throw new RuntimeException( __( 'The conversion queue could not be reset for retry. Please try again.', 'local-webp-converter-reference-migrator' ) );
 		}
 		update_option( 'wdg_webp_paused', 0, false );
 		update_option( 'wdg_webp_enabled', 1, false );

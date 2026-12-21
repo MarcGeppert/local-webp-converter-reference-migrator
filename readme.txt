@@ -2,9 +2,9 @@
 Contributors: geppert
 Tags: webp, image optimization, media library, performance, local
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,11 +29,15 @@ Developed by Marc Geppert at [Webdesign Geppert](https://webdesign-geppert.de/).
 == Installation ==
 
 1. Create a fresh backup of your database and `wp-content/uploads/` directory before running any bulk media migration.
-2. Upload `wdg-local-webp-migrator` to `/wp-content/plugins/` or install via **Plugins → Add New**.
+2. Upload `local-webp-converter-reference-migrator` to `/wp-content/plugins/` or install via **Plugins → Add New**.
 3. Activate the plugin and open **Tools → Local WebP**.
 4. Review your preferred WebP quality and settings, then click **Scan & Convert All Existing Images**.
 
 == Frequently Asked Questions ==
+
+= How do I replace an older GitHub build? =
+Deactivate the older `wdg-local-webp-migrator` copy before activating this package. The folder is now `local-webp-converter-reference-migrator`. Do not activate both copies together. Existing settings and database identifiers are preserved.
+
 
 = Does this require an external API key or paid credits? =
 No. All conversions run locally using your server's PHP Imagick or GD extension.
@@ -63,6 +67,13 @@ A media scan stops before advancing its checkpoint when queue storage fails. Upl
 Relative uploads paths and the configured hostname are supported. Standard HTTP and HTTPS URLs, including their explicit default ports, remain compatible. A non-default port must match the configured uploads URL, so another service on the same hostname is not rewritten.
 
 == Changelog ==
+
+= 1.2.2 =
+* Avoid PHP deprecation warnings when checking null or other non-text values for image references.
+* Align the plugin folder, text domain and translations with the WordPress.org display name.
+* Verify compatibility with WordPress 7.2.
+* Rename the GitHub repository to match the WordPress.org slug.
+
 
 = 1.2.1 =
 * Prepare WordPress.org submission metadata, correct the contributor account, include the GPL license, and tidy release documentation. Preserve the 1.2.0 feature fixes.

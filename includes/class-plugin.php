@@ -23,7 +23,7 @@ final class WDG_WebP_Plugin {
 			static function ( $schedules ) {
 				$schedules['wdg_webp_minute'] = array(
 					'interval' => 60,
-					'display'  => __( 'Every Minute (Local WebP Queue)', 'wdg-local-webp-migrator' ),
+					'display'  => __( 'Every Minute (Local WebP Queue)', 'local-webp-converter-reference-migrator' ),
 				);
 				return $schedules;
 			}
@@ -263,7 +263,7 @@ final class WDG_WebP_Plugin {
 										(int) $job['id'],
 										array(
 											'status'  => 'error',
-											'message' => __( 'Worker interrupted three times; please check PHP memory and execution limits.', 'wdg-local-webp-migrator' ),
+											'message' => __( 'Worker interrupted three times; please check PHP memory and execution limits.', 'local-webp-converter-reference-migrator' ),
 										)
 									);
 									continue;
@@ -328,7 +328,7 @@ final class WDG_WebP_Plugin {
 		$rows = $wpdb->get_results( "SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name IN ('wdg_webp_enabled','wdg_webp_paused','wdg_webp_rollback')", ARRAY_A );
 		if ( $wpdb->last_error ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-			throw new RuntimeException( __( 'Cannot read worker control state.', 'wdg-local-webp-migrator' ) );
+			throw new RuntimeException( __( 'Cannot read worker control state.', 'local-webp-converter-reference-migrator' ) );
 		}
 		$flags = array_column( (array) $rows, 'option_value', 'option_name' );
 		return empty( $flags['wdg_webp_enabled'] ) || ! empty( $flags['wdg_webp_paused'] ) || ! empty( $flags['wdg_webp_rollback'] );
@@ -369,7 +369,7 @@ final class WDG_WebP_Plugin {
 				break;
 			default:
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new RuntimeException( __( 'Unknown action.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Unknown action.', 'local-webp-converter-reference-migrator' ) );
 		}
 	}
 
@@ -378,8 +378,8 @@ final class WDG_WebP_Plugin {
 	 */
 	public static function register_menu() {
 		add_management_page(
-			__( 'Local WebP Migrator', 'wdg-local-webp-migrator' ),
-			__( 'Local WebP', 'wdg-local-webp-migrator' ),
+			__( 'Local WebP Migrator', 'local-webp-converter-reference-migrator' ),
+			__( 'Local WebP', 'local-webp-converter-reference-migrator' ),
 			'manage_options',
 			'wdg-local-webp',
 			array( __CLASS__, 'render_page' )
@@ -405,45 +405,45 @@ final class WDG_WebP_Plugin {
 				'nonce'   => wp_create_nonce( 'wdg_webp_tick' ),
 				'initial' => WDG_WebP_Store::status(),
 				'i18n'    => array(
-					'stateRollback'    => __( 'Rollback in progress…', 'wdg-local-webp-migrator' ),
-					'statePaused'      => __( 'Paused', 'wdg-local-webp-migrator' ),
-					'stateScanning'    => __( 'Scanning Media Library…', 'wdg-local-webp-migrator' ),
-					'stateProcessing'  => __( 'Converting images…', 'wdg-local-webp-migrator' ),
-					'stateReferences'  => __( 'Updating database references…', 'wdg-local-webp-migrator' ),
-					'stateNotStarted'  => __( 'Queue empty — full library scan not started yet', 'wdg-local-webp-migrator' ),
-					'stateDoneWarn'    => __( 'Completed with notices — please review below', 'wdg-local-webp-migrator' ),
-					'stateDone'        => __( 'All caught up', 'wdg-local-webp-migrator' ),
-					'notStartedHint'   => __( 'Click "Scan & Convert All Existing Images" to queue your existing media library. Existing WebP attachments are skipped automatically.', 'wdg-local-webp-migrator' ),
-					'convertedFiles'   => __( 'Converted Files', 'wdg-local-webp-migrator' ),
-					'payloadSaved'     => __( 'Image Payload Saved', 'wdg-local-webp-migrator' ),
-					'pendingQueue'     => __( 'Pending Queue', 'wdg-local-webp-migrator' ),
-					'noticesCount'     => __( 'Skipped / Notices', 'wdg-local-webp-migrator' ),
-					'originalsNote'    => __( 'Original files stay on disk as safe fallbacks; savings reflect transfer payload reduction, not reclaimed disk space.', 'wdg-local-webp-migrator' ),
-					'refsUpdated'      => __( 'Database fields updated in current sweep:', 'wdg-local-webp-migrator' ),
-					'jobsCompleted'    => __( 'Completed jobs:', 'wdg-local-webp-migrator' ),
+					'stateRollback'    => __( 'Rollback in progress…', 'local-webp-converter-reference-migrator' ),
+					'statePaused'      => __( 'Paused', 'local-webp-converter-reference-migrator' ),
+					'stateScanning'    => __( 'Scanning Media Library…', 'local-webp-converter-reference-migrator' ),
+					'stateProcessing'  => __( 'Converting images…', 'local-webp-converter-reference-migrator' ),
+					'stateReferences'  => __( 'Updating database references…', 'local-webp-converter-reference-migrator' ),
+					'stateNotStarted'  => __( 'Queue empty — full library scan not started yet', 'local-webp-converter-reference-migrator' ),
+					'stateDoneWarn'    => __( 'Completed with notices — please review below', 'local-webp-converter-reference-migrator' ),
+					'stateDone'        => __( 'All caught up', 'local-webp-converter-reference-migrator' ),
+					'notStartedHint'   => __( 'Click "Scan & Convert All Existing Images" to queue your existing media library. Existing WebP attachments are skipped automatically.', 'local-webp-converter-reference-migrator' ),
+					'convertedFiles'   => __( 'Converted Files', 'local-webp-converter-reference-migrator' ),
+					'payloadSaved'     => __( 'Image Payload Saved', 'local-webp-converter-reference-migrator' ),
+					'pendingQueue'     => __( 'Pending Queue', 'local-webp-converter-reference-migrator' ),
+					'noticesCount'     => __( 'Skipped / Notices', 'local-webp-converter-reference-migrator' ),
+					'originalsNote'    => __( 'Original files stay on disk as safe fallbacks; savings reflect transfer payload reduction, not reclaimed disk space.', 'local-webp-converter-reference-migrator' ),
+					'refsUpdated'      => __( 'Database fields updated in current sweep:', 'local-webp-converter-reference-migrator' ),
+					'jobsCompleted'    => __( 'Completed jobs:', 'local-webp-converter-reference-migrator' ),
 					/* translators: 1: Missing files, 2: Errors, 3: Skipped files, 4: Conflicts. */
-					'breakdown'        => __( 'Missing: %1$d · Errors: %2$d · Skipped: %3$d · Conflicts: %4$d', 'wdg-local-webp-migrator' ),
-					'lastError'        => __( 'Last error:', 'wdg-local-webp-migrator' ),
-					'recentNotices'    => __( 'Recent Notices & Skipped Files', 'wdg-local-webp-migrator' ),
+					'breakdown'        => __( 'Missing: %1$d · Errors: %2$d · Skipped: %3$d · Conflicts: %4$d', 'local-webp-converter-reference-migrator' ),
+					'lastError'        => __( 'Last error:', 'local-webp-converter-reference-migrator' ),
+					'recentNotices'    => __( 'Recent Notices & Skipped Files', 'local-webp-converter-reference-migrator' ),
 					/* translators: %d: Media attachment ID. */
-					'attachmentLabel'  => __( 'Attachment #%d', 'wdg-local-webp-migrator' ),
-					'fileLabel'        => __( 'File', 'wdg-local-webp-migrator' ),
-					'sessionExpired'   => __( 'Session expired — please reload the page.', 'wdg-local-webp-migrator' ),
-					'connectionLost'   => __( 'Connection interrupted. Progress is saved on the server.', 'wdg-local-webp-migrator' ),
-					'reloadPage'       => __( 'Reload page', 'wdg-local-webp-migrator' ),
-					'retryConnection'  => __( 'Retry connection', 'wdg-local-webp-migrator' ),
-					'rollbackConfirm'  => __( 'Restore recorded WebP database references and attachment metadata? Later manual edits will not be overwritten.', 'wdg-local-webp-migrator' ),
-					'smallerLabel'     => __( 'smaller', 'wdg-local-webp-migrator' ),
+					'attachmentLabel'  => __( 'Attachment #%d', 'local-webp-converter-reference-migrator' ),
+					'fileLabel'        => __( 'File', 'local-webp-converter-reference-migrator' ),
+					'sessionExpired'   => __( 'Session expired — please reload the page.', 'local-webp-converter-reference-migrator' ),
+					'connectionLost'   => __( 'Connection interrupted. Progress is saved on the server.', 'local-webp-converter-reference-migrator' ),
+					'reloadPage'       => __( 'Reload page', 'local-webp-converter-reference-migrator' ),
+					'retryConnection'  => __( 'Retry connection', 'local-webp-converter-reference-migrator' ),
+					'rollbackConfirm'  => __( 'Restore recorded WebP database references and attachment metadata? Later manual edits will not be overwritten.', 'local-webp-converter-reference-migrator' ),
+					'smallerLabel'     => __( 'smaller', 'local-webp-converter-reference-migrator' ),
 					'statuses'         => array(
-						'pending'      => __( 'Pending', 'wdg-local-webp-migrator' ),
-						'working'      => __( 'Processing', 'wdg-local-webp-migrator' ),
-						'done'         => __( 'Completed', 'wdg-local-webp-migrator' ),
-						'done_warning' => __( 'Completed with notice', 'wdg-local-webp-migrator' ),
-						'skipped'      => __( 'Skipped', 'wdg-local-webp-migrator' ),
-						'missing'      => __( 'Missing file', 'wdg-local-webp-migrator' ),
-						'error'        => __( 'Error', 'wdg-local-webp-migrator' ),
-						'conflict'     => __( 'Conflict', 'wdg-local-webp-migrator' ),
-						'rolled_back'  => __( 'Rolled back', 'wdg-local-webp-migrator' ),
+						'pending'      => __( 'Pending', 'local-webp-converter-reference-migrator' ),
+						'working'      => __( 'Processing', 'local-webp-converter-reference-migrator' ),
+						'done'         => __( 'Completed', 'local-webp-converter-reference-migrator' ),
+						'done_warning' => __( 'Completed with notice', 'local-webp-converter-reference-migrator' ),
+						'skipped'      => __( 'Skipped', 'local-webp-converter-reference-migrator' ),
+						'missing'      => __( 'Missing file', 'local-webp-converter-reference-migrator' ),
+						'error'        => __( 'Error', 'local-webp-converter-reference-migrator' ),
+						'conflict'     => __( 'Conflict', 'local-webp-converter-reference-migrator' ),
+						'rolled_back'  => __( 'Rolled back', 'local-webp-converter-reference-migrator' ),
 					),
 				),
 			)
@@ -455,7 +455,7 @@ final class WDG_WebP_Plugin {
 	 */
 	public static function handle_control() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Insufficient permissions.', 'wdg-local-webp-migrator' ), 403 );
+			wp_die( esc_html__( 'Insufficient permissions.', 'local-webp-converter-reference-migrator' ), 403 );
 		}
 		check_admin_referer( 'wdg_webp_control' );
 		$op = isset( $_POST['operation'] ) ? sanitize_key( wp_unslash( $_POST['operation'] ) ) : '';
@@ -473,7 +473,7 @@ final class WDG_WebP_Plugin {
 	 */
 	public static function handle_save_settings() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Insufficient permissions.', 'wdg-local-webp-migrator' ), 403 );
+			wp_die( esc_html__( 'Insufficient permissions.', 'local-webp-converter-reference-migrator' ), 403 );
 		}
 		check_admin_referer( 'wdg_webp_settings' );
 
@@ -495,7 +495,7 @@ final class WDG_WebP_Plugin {
 	 */
 	public static function ajax_tick() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( __( 'Insufficient permissions.', 'wdg-local-webp-migrator' ), 403 );
+			wp_send_json_error( __( 'Insufficient permissions.', 'local-webp-converter-reference-migrator' ), 403 );
 		}
 		check_ajax_referer( 'wdg_webp_tick' );
 		$work = self::tick( 5 );
@@ -519,28 +519,28 @@ final class WDG_WebP_Plugin {
 		$encoder  = $status['encoder'];
 		?>
 		<div class="wrap wdg-webp-wrap">
-			<h1><?php esc_html_e( 'Local WebP Converter & Reference Migrator', 'wdg-local-webp-migrator' ); ?></h1>
+			<h1><?php esc_html_e( 'Local WebP Converter & Reference Migrator', 'local-webp-converter-reference-migrator' ); ?></h1>
 
 			<?php
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only redirect flag.
 			if ( ! empty( $_GET['wdg_webp_saved'] ) ) :
 				?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings saved.', 'wdg-local-webp-migrator' ); ?></p></div>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings saved.', 'local-webp-converter-reference-migrator' ); ?></p></div>
 			<?php endif; ?>
 
 			<?php if ( 'none' === $encoder ) : ?>
-				<div class="notice notice-error"><p><?php esc_html_e( 'Neither PHP Imagick nor GD with WebP support was detected on this server. Please enable WebP support in PHP before starting conversion.', 'wdg-local-webp-migrator' ); ?></p></div>
+				<div class="notice notice-error"><p><?php esc_html_e( 'Neither PHP Imagick nor GD with WebP support was detected on this server. Please enable WebP support in PHP before starting conversion.', 'local-webp-converter-reference-migrator' ); ?></p></div>
 			<?php endif; ?>
 
 			<?php if ( ! empty( $status['cron_disabled'] ) ) : ?>
-				<div class="notice notice-warning"><p><?php esc_html_e( 'WP-Cron is disabled on this site. Keep this page open during migration or run the WP-CLI worker (`wp wdg-webp run`) via a server cron job.', 'wdg-local-webp-migrator' ); ?></p></div>
+				<div class="notice notice-warning"><p><?php esc_html_e( 'WP-Cron is disabled on this site. Keep this page open during migration or run the WP-CLI worker (`wp wdg-webp run`) via a server cron job.', 'local-webp-converter-reference-migrator' ); ?></p></div>
 			<?php endif; ?>
 
 			<p class="description">
 				<?php
 				printf(
 					/* translators: 1: encoder name, 2: WebP quality */
-					esc_html__( 'Active encoder: %1$s · WebP quality: %2$d · Attachment IDs, alt text, and transparency are preserved · Original files stay safely on disk.', 'wdg-local-webp-migrator' ),
+					esc_html__( 'Active encoder: %1$s · WebP quality: %2$d · Attachment IDs, alt text, and transparency are preserved · Original files stay safely on disk.', 'local-webp-converter-reference-migrator' ),
 					esc_html( strtoupper( (string) $encoder ) ),
 					(int) $settings['quality']
 				);
@@ -548,61 +548,61 @@ final class WDG_WebP_Plugin {
 			</p>
 
 			<div class="wdg-webp-card">
-				<h2><?php esc_html_e( 'Migration Queue & Live Status', 'wdg-local-webp-migrator' ); ?></h2>
+				<h2><?php esc_html_e( 'Migration Queue & Live Status', 'local-webp-converter-reference-migrator' ); ?></h2>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="wdg-webp-controls">
 					<?php wp_nonce_field( 'wdg_webp_control' ); ?>
 					<input type="hidden" name="action" value="wdg_webp_control" />
-					<button type="submit" name="operation" value="start" class="button button-primary"><?php esc_html_e( 'Scan & Convert All Existing Images', 'wdg-local-webp-migrator' ); ?></button>
-					<button type="submit" name="operation" value="pause" class="button"><?php esc_html_e( 'Pause', 'wdg-local-webp-migrator' ); ?></button>
-					<button type="submit" name="operation" value="resume" class="button"><?php esc_html_e( 'Resume', 'wdg-local-webp-migrator' ); ?></button>
-					<button type="submit" name="operation" value="retry" class="button"><?php esc_html_e( 'Retry Skipped / Errors', 'wdg-local-webp-migrator' ); ?></button>
-					<button type="submit" name="operation" value="references" class="button"><?php esc_html_e( 'Re-Scan DB References', 'wdg-local-webp-migrator' ); ?></button>
-					<button type="submit" name="operation" value="rollback" class="button wdg-webp-btn-rollback"><?php esc_html_e( 'Rollback DB Changes', 'wdg-local-webp-migrator' ); ?></button>
+					<button type="submit" name="operation" value="start" class="button button-primary"><?php esc_html_e( 'Scan & Convert All Existing Images', 'local-webp-converter-reference-migrator' ); ?></button>
+					<button type="submit" name="operation" value="pause" class="button"><?php esc_html_e( 'Pause', 'local-webp-converter-reference-migrator' ); ?></button>
+					<button type="submit" name="operation" value="resume" class="button"><?php esc_html_e( 'Resume', 'local-webp-converter-reference-migrator' ); ?></button>
+					<button type="submit" name="operation" value="retry" class="button"><?php esc_html_e( 'Retry Skipped / Errors', 'local-webp-converter-reference-migrator' ); ?></button>
+					<button type="submit" name="operation" value="references" class="button"><?php esc_html_e( 'Re-Scan DB References', 'local-webp-converter-reference-migrator' ); ?></button>
+					<button type="submit" name="operation" value="rollback" class="button wdg-webp-btn-rollback"><?php esc_html_e( 'Rollback DB Changes', 'local-webp-converter-reference-migrator' ); ?></button>
 				</form>
 
 				<div id="wdg-webp-status" class="wdg-webp-status" role="status" aria-live="polite">
-					<p><?php esc_html_e( 'Loading status…', 'wdg-local-webp-migrator' ); ?></p>
+					<p><?php esc_html_e( 'Loading status…', 'local-webp-converter-reference-migrator' ); ?></p>
 				</div>
 			</div>
 
 			<div class="wdg-webp-card">
-				<h2><?php esc_html_e( 'Conversion Settings', 'wdg-local-webp-migrator' ); ?></h2>
-				<p class="description"><?php esc_html_e( 'Quality applies to new files. Existing converted files retain their original quality. The size guard also checks cached files before first activation; already active mappings remain unchanged.', 'wdg-local-webp-migrator' ); ?></p>
+				<h2><?php esc_html_e( 'Conversion Settings', 'local-webp-converter-reference-migrator' ); ?></h2>
+				<p class="description"><?php esc_html_e( 'Quality applies to new files. Existing converted files retain their original quality. The size guard also checks cached files before first activation; already active mappings remain unchanged.', 'local-webp-converter-reference-migrator' ); ?></p>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 					<?php wp_nonce_field( 'wdg_webp_settings' ); ?>
 					<input type="hidden" name="action" value="wdg_webp_save_settings" />
 					<table class="form-table" role="presentation">
 						<tr>
-							<th scope="row"><label for="wdg-webp-quality"><?php esc_html_e( 'WebP Quality (50–100)', 'wdg-local-webp-migrator' ); ?></label></th>
+							<th scope="row"><label for="wdg-webp-quality"><?php esc_html_e( 'WebP Quality (50–100)', 'local-webp-converter-reference-migrator' ); ?></label></th>
 							<td>
 								<input type="number" id="wdg-webp-quality" name="quality" min="50" max="100" value="<?php echo esc_attr( (string) $settings['quality'] ); ?>" class="small-text" />
-								<p class="description"><?php esc_html_e( 'Recommended: 80–85 for a strong balance of crisp visual quality and small file size.', 'wdg-local-webp-migrator' ); ?></p>
+								<p class="description"><?php esc_html_e( 'Recommended: 80–85 for a strong balance of crisp visual quality and small file size.', 'local-webp-converter-reference-migrator' ); ?></p>
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><label for="wdg-webp-mp"><?php esc_html_e( 'Max Image Size (Megapixels)', 'wdg-local-webp-migrator' ); ?></label></th>
+							<th scope="row"><label for="wdg-webp-mp"><?php esc_html_e( 'Max Image Size (Megapixels)', 'local-webp-converter-reference-migrator' ); ?></label></th>
 							<td>
 								<input type="number" id="wdg-webp-mp" name="max_megapixels" min="4" max="64" value="<?php echo esc_attr( (string) $settings['max_megapixels'] ); ?>" class="small-text" />
-								<p class="description"><?php esc_html_e( 'Protects PHP memory by skipping oversized raw files above this megapixel threshold (default: 16 MP).', 'wdg-local-webp-migrator' ); ?></p>
+								<p class="description"><?php esc_html_e( 'Protects PHP memory by skipping oversized raw files above this megapixel threshold (default: 16 MP).', 'local-webp-converter-reference-migrator' ); ?></p>
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Optimization Guards', 'wdg-local-webp-migrator' ); ?></th>
+							<th scope="row"><?php esc_html_e( 'Optimization Guards', 'local-webp-converter-reference-migrator' ); ?></th>
 							<td>
-								<label><input type="checkbox" name="skip_if_larger" value="1" <?php checked( $settings['skip_if_larger'] ); ?> /> <?php esc_html_e( 'Skip conversion if the WebP file is not smaller than the original', 'wdg-local-webp-migrator' ); ?></label><br />
-								<label><input type="checkbox" name="auto_convert" value="1" <?php checked( $settings['auto_convert'] ); ?> /> <?php esc_html_e( 'Automatically queue newly uploaded media', 'wdg-local-webp-migrator' ); ?></label><br />
-								<label><input type="checkbox" name="output_buffer" value="1" <?php checked( $settings['output_buffer'] ); ?> /> <?php esc_html_e( 'Rewrite remaining old image URLs in rendered frontend HTML/inline CSS as a fallback', 'wdg-local-webp-migrator' ); ?></label>
+								<label><input type="checkbox" name="skip_if_larger" value="1" <?php checked( $settings['skip_if_larger'] ); ?> /> <?php esc_html_e( 'Skip conversion if the WebP file is not smaller than the original', 'local-webp-converter-reference-migrator' ); ?></label><br />
+								<label><input type="checkbox" name="auto_convert" value="1" <?php checked( $settings['auto_convert'] ); ?> /> <?php esc_html_e( 'Automatically queue newly uploaded media', 'local-webp-converter-reference-migrator' ); ?></label><br />
+								<label><input type="checkbox" name="output_buffer" value="1" <?php checked( $settings['output_buffer'] ); ?> /> <?php esc_html_e( 'Rewrite remaining old image URLs in rendered frontend HTML/inline CSS as a fallback', 'local-webp-converter-reference-migrator' ); ?></label>
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Uninstall Cleanup', 'wdg-local-webp-migrator' ); ?></th>
+							<th scope="row"><?php esc_html_e( 'Uninstall Cleanup', 'local-webp-converter-reference-migrator' ); ?></th>
 							<td>
-								<label><input type="checkbox" name="delete_data_on_uninstall" value="1" <?php checked( $settings['delete_data_on_uninstall'] ); ?> /> <?php esc_html_e( 'Remove plugin database tables and options on uninstall (never deletes your image files)', 'wdg-local-webp-migrator' ); ?></label>
+								<label><input type="checkbox" name="delete_data_on_uninstall" value="1" <?php checked( $settings['delete_data_on_uninstall'] ); ?> /> <?php esc_html_e( 'Remove plugin database tables and options on uninstall (never deletes your image files)', 'local-webp-converter-reference-migrator' ); ?></label>
 							</td>
 						</tr>
 					</table>
 					<p class="submit">
-						<button type="submit" class="button button-primary"><?php esc_html_e( 'Save Settings', 'wdg-local-webp-migrator' ); ?></button>
+						<button type="submit" class="button button-primary"><?php esc_html_e( 'Save Settings', 'local-webp-converter-reference-migrator' ); ?></button>
 					</p>
 				</form>
 			</div>
@@ -612,7 +612,7 @@ final class WDG_WebP_Plugin {
 				echo wp_kses(
 					sprintf(
 						/* translators: %s: link to Webdesign Geppert */
-						__( 'Developed by %s · 100%% local WebP conversion without external APIs or credit limits.', 'wdg-local-webp-migrator' ),
+						__( 'Developed by %s · 100%% local WebP conversion without external APIs or credit limits.', 'local-webp-converter-reference-migrator' ),
 						'<a href="https://webdesign-geppert.de/" target="_blank" rel="noopener noreferrer">Webdesign Geppert</a>'
 					),
 					array(

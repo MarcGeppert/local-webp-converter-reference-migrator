@@ -1,5 +1,14 @@
 # Local WebP Converter & Reference Migrator — Changelog
 
+## 1.2.2 — WordPress.org naming and compatibility
+
+- Treat null and other non-text values as having no image references, avoiding PHP 8.3 deprecation warnings during reference discovery.
+
+- Align the folder, main file, translation domain and language filenames with `local-webp-converter-reference-migrator`.
+- Rename the GitHub repository to the same slug while retaining its history.
+- Verify WordPress 7.2 compatibility; preserve internal settings, table names and hooks.
+
+
 ## 1.2.1 — WordPress.org submission preparation
 
 Prepare WordPress.org submission metadata, correct the contributor account, include the GPL license, and tidy release documentation. Preserve the 1.2.0 feature fixes.

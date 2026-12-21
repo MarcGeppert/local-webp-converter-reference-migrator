@@ -88,7 +88,7 @@ final class WDG_WebP_References {
 			throw new RuntimeException(
 				sprintf(
 					/* translators: %s: database table name */
-					__( 'Transactional InnoDB table required: %s', 'wdg-local-webp-migrator' ),
+					__( 'Transactional InnoDB table required: %s', 'local-webp-converter-reference-migrator' ),
 					$table
 				)
 			);
@@ -117,12 +117,12 @@ final class WDG_WebP_References {
 		}
 		if ( ! in_array( $table, self::allowed_tables(), true ) ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-			throw new RuntimeException( __( 'Invalid SQL identifier.', 'wdg-local-webp-migrator' ) );
+			throw new RuntimeException( __( 'Invalid SQL identifier.', 'local-webp-converter-reference-migrator' ) );
 		}
 		foreach ( array( $table, $pk, $column ) as $identifier ) {
 			if ( ! preg_match( '/^[a-zA-Z0-9_]+$/', (string) $identifier ) ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new RuntimeException( __( 'Invalid SQL identifier.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Invalid SQL identifier.', 'local-webp-converter-reference-migrator' ) );
 			}
 		}
 
@@ -133,7 +133,7 @@ final class WDG_WebP_References {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new RuntimeException( __( 'Reference transaction could not start. Retry the reference sweep.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Reference transaction could not start. Retry the reference sweep.', 'local-webp-converter-reference-migrator' ) );
 			}
 		}
 		try {
@@ -151,7 +151,7 @@ final class WDG_WebP_References {
 				throw new WDG_WebP_Conflict(
 					sprintf(
 						/* translators: 1: table name, 2: row ID, 3: column name */
-						__( 'Record changed during processing: %1$s #%2$d %3$s', 'wdg-local-webp-migrator' ),
+						__( 'Record changed during processing: %1$s #%2$d %3$s', 'local-webp-converter-reference-migrator' ),
 						$table,
 						(int) $id,
 						$column
@@ -172,12 +172,12 @@ final class WDG_WebP_References {
 				)
 			);
 			if ( ! $ok ) {
-				throw new RuntimeException( __( 'Reference recovery journal could not be saved.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Reference recovery journal could not be saved.', 'local-webp-converter-reference-migrator' ) );
 			}
 			if ( $transaction ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				if ( false === $wpdb->query( 'COMMIT' ) ) {
-					throw new RuntimeException( __( 'Reference commit could not be confirmed. Retry the reference sweep.', 'wdg-local-webp-migrator' ) );
+					throw new RuntimeException( __( 'Reference commit could not be confirmed. Retry the reference sweep.', 'local-webp-converter-reference-migrator' ) );
 				}
 			}
 		} catch ( Throwable $e ) {
@@ -235,6 +235,9 @@ final class WDG_WebP_References {
 	 * @return array<string,string> Map of matched_url => relative_path.
 	 */
 	private static function candidates( $text ) {
+		if ( ! is_string( $text ) || '' === $text ) {
+			return array();
+		}
 		$normalized = str_replace( array( '\\/', '\\u002F', '\\u002f' ), '/', $text );
 		$base       = (string) wp_parse_url( (string) wp_get_upload_dir()['baseurl'], PHP_URL_PATH );
 		$pattern    = '~(?:(?:https?:)?//[^\s<>"\x27\\\\/|;]+)?' . preg_quote( rtrim( $base, '/' ) . '/', '~' ) . '[^\s<>"\x27\\\\()\[\]{}?#&|;]+?\.(?:jpe?g|png|gif|bmp|avif|tiff?|heic|heif)(?=$|[\s<>"\x27\\\\()\[\]{}?#&,|;])~i';
@@ -289,7 +292,7 @@ final class WDG_WebP_References {
 				);
 				if ( ! is_array( $rows ) || $wpdb->last_error ) {
 					// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-					throw new RuntimeException( __( 'Image reference mappings could not be read. Retry the reference sweep.', 'wdg-local-webp-migrator' ) );
+					throw new RuntimeException( __( 'Image reference mappings could not be read. Retry the reference sweep.', 'local-webp-converter-reference-migrator' ) );
 				}
 				foreach ( $chunk as $path => $hash ) {
 					self::$cache[ $path ] = null;
@@ -366,7 +369,7 @@ final class WDG_WebP_References {
 			$size = strlen( $key ) + 1;
 			if ( $size > 8192 ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new RuntimeException( __( 'Image reference exceeds the replacement limit.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Image reference exceeds the replacement limit.', 'local-webp-converter-reference-migrator' ) );
 			}
 			if ( $chunk && $length + $size > 8192 ) {
 				$chunks[] = $chunk;
@@ -393,7 +396,7 @@ final class WDG_WebP_References {
 			);
 			if ( null === $rewritten ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new RuntimeException( __( 'Image reference replacement failed.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Image reference replacement failed.', 'local-webp-converter-reference-migrator' ) );
 			}
 			$text = $rewritten;
 		}
@@ -412,7 +415,7 @@ final class WDG_WebP_References {
 	public static function value( $raw, $discover = false, $depth = 0 ) {
 		if ( $depth > 30 ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-			throw new RuntimeException( __( 'Nested reference data exceeds depth limit.', 'wdg-local-webp-migrator' ) );
+			throw new RuntimeException( __( 'Nested reference data exceeds depth limit.', 'local-webp-converter-reference-migrator' ) );
 		}
 		if ( is_string( $raw ) && is_serialized( $raw ) ) {
 			$trimmed = trim( $raw );
@@ -420,7 +423,7 @@ final class WDG_WebP_References {
 			$decoded = @unserialize( $trimmed, array( 'allowed_classes' => false, 'max_depth' => 32 ) );
 			if ( false === $decoded && 'b:0;' !== $trimmed ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new RuntimeException( __( 'Invalid or excessively nested serialized reference data.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Invalid or excessively nested serialized reference data.', 'local-webp-converter-reference-migrator' ) );
 			}
 			$remaining = 10000;
 			if ( self::has_object( $decoded, $depth, $remaining ) ) {
@@ -454,7 +457,7 @@ final class WDG_WebP_References {
 		// branches. Reject before rewriting; never partially save rejected values.
 		if ( $depth > 30 || --$remaining < 0 ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-			throw new RuntimeException( __( 'Nested reference data exceeds inspection limit.', 'wdg-local-webp-migrator' ) );
+			throw new RuntimeException( __( 'Nested reference data exceeds inspection limit.', 'local-webp-converter-reference-migrator' ) );
 		}
 		if ( is_object( $v ) ) {
 			return true;
@@ -589,7 +592,7 @@ final class WDG_WebP_References {
 						'wdg_webp_last_error',
 						sprintf(
 							/* translators: 1: table name, 2: row ID, 3: column name, 4: error detail */
-							__( 'Skipped unreadable reference (%1$s #%2$d %3$s): %4$s', 'wdg-local-webp-migrator' ),
+							__( 'Skipped unreadable reference (%1$s #%2$d %3$s): %4$s', 'local-webp-converter-reference-migrator' ),
 							$table,
 							$row_id,
 							$column,
@@ -740,7 +743,7 @@ final class WDG_WebP_References {
 		);
 		if ( ! is_array( $rows ) || $wpdb->last_error ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-			throw new RuntimeException( __( 'Rollback journal could not be read. Retry rollback.', 'wdg-local-webp-migrator' ) );
+			throw new RuntimeException( __( 'Rollback journal could not be read. Retry rollback.', 'local-webp-converter-reference-migrator' ) );
 		}
 
 		$allowed_tables = self::allowed_tables();
@@ -750,26 +753,26 @@ final class WDG_WebP_References {
 			$column = (string) $row['column_name'];
 			if ( ! in_array( $table, $allowed_tables, true ) ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new RuntimeException( __( 'Invalid journal identifier.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Invalid journal identifier.', 'local-webp-converter-reference-migrator' ) );
 			}
 			foreach ( array( $table, $pk, $column ) as $s ) {
 				if ( ! preg_match( '/^[a-zA-Z0-9_]+$/', $s ) ) {
 					// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-					throw new RuntimeException( __( 'Invalid journal identifier.', 'wdg-local-webp-migrator' ) );
+					throw new RuntimeException( __( 'Invalid journal identifier.', 'local-webp-converter-reference-migrator' ) );
 				}
 			}
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table and column identifiers strictly whitelisted and validated above.
 			$current_row = $wpdb->get_row( $wpdb->prepare( "SELECT `{$column}` FROM `{$table}` WHERE `{$pk}` = %d", (int) $row['row_id'] ), ARRAY_A );
 			if ( $wpdb->last_error ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new RuntimeException( __( 'Rollback target could not be read. Retry rollback.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Rollback target could not be read. Retry rollback.', 'local-webp-converter-reference-migrator' ) );
 			}
 			$current = is_array( $current_row ) && array_key_exists( $column, $current_row ) ? $current_row[ $column ] : null;
 			if ( null === $current || hash( 'sha256', (string) $current ) !== $row['new_hash'] ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				if ( false === $wpdb->update( $t, array( 'status' => 'conflict' ), array( 'id' => (int) $row['id'] ) ) ) {
 					// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-					throw new RuntimeException( __( 'Rollback conflict could not be recorded. Retry rollback.', 'wdg-local-webp-migrator' ) );
+					throw new RuntimeException( __( 'Rollback conflict could not be recorded. Retry rollback.', 'local-webp-converter-reference-migrator' ) );
 				}
 				continue;
 			}
@@ -778,7 +781,7 @@ final class WDG_WebP_References {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new RuntimeException( __( 'Rollback transaction could not start.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Rollback transaction could not start.', 'local-webp-converter-reference-migrator' ) );
 			}
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Compare-and-swap guarded rollback.
 			$n = $wpdb->query(
@@ -795,14 +798,14 @@ final class WDG_WebP_References {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$wpdb->query( 'ROLLBACK' );
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new RuntimeException( __( 'Rollback changed concurrently.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Rollback changed concurrently.', 'local-webp-converter-reference-migrator' ) );
 			}
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			if ( false === $wpdb->query( 'COMMIT' ) ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$wpdb->query( 'ROLLBACK' );
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new RuntimeException( __( 'Rollback commit could not be confirmed. Retry rollback.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Rollback commit could not be confirmed. Retry rollback.', 'local-webp-converter-reference-migrator' ) );
 			}
 			self::invalidate_row_cache( $table, (int) $row['row_id'] );
 		}
@@ -815,7 +818,7 @@ final class WDG_WebP_References {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new RuntimeException( __( 'Rollback completion transaction could not start.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Rollback completion transaction could not start.', 'local-webp-converter-reference-migrator' ) );
 			}
 			try {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Identifiers come from the internal tables()/column allowlist or identifier validation; data values use prepare().
@@ -825,7 +828,7 @@ final class WDG_WebP_References {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$commit_ok = ( false !== $jobs_ok ) ? $wpdb->query( 'COMMIT' ) : false;
 				if ( false === $commit_ok ) {
-					throw new RuntimeException( __( 'Rollback completion could not be saved. Retry rollback.', 'wdg-local-webp-migrator' ) );
+					throw new RuntimeException( __( 'Rollback completion could not be saved. Retry rollback.', 'local-webp-converter-reference-migrator' ) );
 				}
 			} catch ( Throwable $e ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -835,7 +838,7 @@ final class WDG_WebP_References {
 			update_option( 'wdg_webp_rollback', 0, false );
 			if ( get_option( 'wdg_webp_rollback' ) ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new RuntimeException( __( 'Rollback completion flag could not be saved. Retry rollback.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Rollback completion flag could not be saved. Retry rollback.', 'local-webp-converter-reference-migrator' ) );
 			}
 			update_option(
 				'wdg_webp_refs',

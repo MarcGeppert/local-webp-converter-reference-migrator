@@ -55,7 +55,7 @@ final class WDG_WebP_Converter {
 		$base = realpath( (string) $u['basedir'] );
 		if ( ! $base || ! $relative || str_contains( $relative, "\0" ) || str_contains( $relative, '\\' ) || preg_match( '~(^|/)\.\.?(/|$)~', $relative ) || '/' === $relative[0] ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-			throw new RuntimeException( __( 'Unsafe uploads path.', 'wdg-local-webp-migrator' ) );
+			throw new RuntimeException( __( 'Unsafe uploads path.', 'local-webp-converter-reference-migrator' ) );
 		}
 		$path  = $base . '/' . $relative;
 		$check = realpath( $exists ? $path : dirname( $path ) );
@@ -65,7 +65,7 @@ final class WDG_WebP_Converter {
 				throw new WDG_WebP_Missing_File(
 					sprintf(
 						/* translators: %s: relative file path */
-						__( 'Missing local file: %s', 'wdg-local-webp-migrator' ),
+						__( 'Missing local file: %s', 'local-webp-converter-reference-migrator' ),
 						$relative
 					)
 				);
@@ -74,8 +74,8 @@ final class WDG_WebP_Converter {
 			// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
 			throw new RuntimeException(
 				$exists
-					? __( 'Local file path is outside the uploads directory.', 'wdg-local-webp-migrator' )
-					: __( 'Invalid output directory.', 'wdg-local-webp-migrator' )
+					? __( 'Local file path is outside the uploads directory.', 'local-webp-converter-reference-migrator' )
+					: __( 'Invalid output directory.', 'local-webp-converter-reference-migrator' )
 			);
 			// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 		}
@@ -307,7 +307,7 @@ final class WDG_WebP_Converter {
 			throw new RuntimeException(
 				sprintf(
 					/* translators: %s: relative image path */
-					__( 'Invalid image: %s', 'wdg-local-webp-migrator' ),
+					__( 'Invalid image: %s', 'local-webp-converter-reference-migrator' ),
 					$relative
 				)
 			);
@@ -322,7 +322,7 @@ final class WDG_WebP_Converter {
 			throw new DomainException(
 				sprintf(
 					/* translators: %s: relative image path */
-					__( 'Image exceeds processing limit: %s', 'wdg-local-webp-migrator' ),
+					__( 'Image exceeds processing limit: %s', 'local-webp-converter-reference-migrator' ),
 					$relative
 				)
 			);
@@ -333,7 +333,7 @@ final class WDG_WebP_Converter {
 			throw new DomainException(
 				sprintf(
 					/* translators: %s: relative image path */
-					__( 'Animated image retained: %s', 'wdg-local-webp-migrator' ),
+					__( 'Animated image retained: %s', 'local-webp-converter-reference-migrator' ),
 					$relative
 				)
 			);
@@ -356,7 +356,7 @@ final class WDG_WebP_Converter {
 					throw new DomainException(
 						sprintf(
 							/* translators: %s: relative image path */
-							__( 'Skipped because WebP output was not smaller than original: %s', 'wdg-local-webp-migrator' ),
+							__( 'Skipped because WebP output was not smaller than original: %s', 'local-webp-converter-reference-migrator' ),
 							$relative
 						)
 					);
@@ -368,7 +368,7 @@ final class WDG_WebP_Converter {
 			throw new RuntimeException(
 				sprintf(
 					/* translators: %s: relative image path */
-					__( 'Previously converted output is missing or changed: %s', 'wdg-local-webp-migrator' ),
+					__( 'Previously converted output is missing or changed: %s', 'local-webp-converter-reference-migrator' ),
 					$relative
 				)
 			);
@@ -378,7 +378,7 @@ final class WDG_WebP_Converter {
 		$encoder = self::detect_encoder();
 		if ( 'none' === $encoder ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-			throw new RuntimeException( __( 'Neither Imagick nor GD WebP encoding is available on this server.', 'wdg-local-webp-migrator' ) );
+			throw new RuntimeException( __( 'Neither Imagick nor GD WebP encoding is available on this server.', 'local-webp-converter-reference-migrator' ) );
 		}
 
 		$target_relative = $relative . '.wdg-' . substr( $input, 0, 12 ) . '.webp';
@@ -388,7 +388,7 @@ final class WDG_WebP_Converter {
 			throw new RuntimeException(
 				sprintf(
 					/* translators: %s: relative target path */
-					__( 'Output collision without matching conversion record: %s', 'wdg-local-webp-migrator' ),
+					__( 'Output collision without matching conversion record: %s', 'local-webp-converter-reference-migrator' ),
 					$target_relative
 				)
 			);
@@ -398,7 +398,7 @@ final class WDG_WebP_Converter {
 		$temp = tempnam( dirname( $target ), '.wdg-webp-' );
 		if ( ! $temp ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-			throw new RuntimeException( __( 'Cannot create temporary output file.', 'wdg-local-webp-migrator' ) );
+			throw new RuntimeException( __( 'Cannot create temporary output file.', 'local-webp-converter-reference-migrator' ) );
 		}
 
 		try {
@@ -414,25 +414,25 @@ final class WDG_WebP_Converter {
 			$check    = @getimagesize( $temp ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			$new_size = (int) filesize( $temp );
 			if ( ! $check || 'image/webp' !== $check['mime'] || $check[0] !== $expected_w || $check[1] !== $expected_h || $new_size <= 0 ) {
-				throw new RuntimeException( __( 'WebP verification failed.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'WebP verification failed.', 'local-webp-converter-reference-migrator' ) );
 			}
 
 			if ( ! empty( $settings['skip_if_larger'] ) && $new_size >= $src_size ) {
 				throw new DomainException(
 					sprintf(
 						/* translators: %s: relative image path */
-						__( 'Skipped because WebP output was not smaller than original: %s', 'wdg-local-webp-migrator' ),
+						__( 'Skipped because WebP output was not smaller than original: %s', 'local-webp-converter-reference-migrator' ),
 						$relative
 					)
 				);
 			}
 
 			if ( hash_file( 'sha256', $source ) !== $input ) {
-				throw new RuntimeException( __( 'Source changed during conversion.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Source changed during conversion.', 'local-webp-converter-reference-migrator' ) );
 			}
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
 			if ( ! rename( $temp, $target ) ) {
-				throw new RuntimeException( __( 'Cannot publish converted file.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Cannot publish converted file.', 'local-webp-converter-reference-migrator' ) );
 			}
 			@chmod( $target, 0644 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_chmod
 
@@ -462,7 +462,7 @@ final class WDG_WebP_Converter {
 			);
 			if ( false === $saved ) {
 				wp_delete_file( $target );
-				throw new RuntimeException( __( 'Cannot save conversion mapping.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Cannot save conversion mapping.', 'local-webp-converter-reference-migrator' ) );
 			}
 			return $target_relative;
 		} finally {
@@ -504,7 +504,7 @@ final class WDG_WebP_Converter {
 			$im->setImageCompressionQuality( $quality );
 			$im->setOption( 'webp:method', '4' );
 			if ( ! $im->writeImage( 'webp:' . $temp ) ) {
-				throw new RuntimeException( __( 'Imagick WebP encoder failed.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Imagick WebP encoder failed.', 'local-webp-converter-reference-migrator' ) );
 			}
 			return array( $w, $h );
 		} finally {
@@ -527,7 +527,7 @@ final class WDG_WebP_Converter {
 		$memory = wp_convert_hr_to_bytes( (string) ini_get( 'memory_limit' ) );
 		if ( $memory > 0 && memory_get_usage( true ) + ( $info[0] * $info[1] * 12 ) + ( $src_size * 2 ) + ( 16 * 1024 * 1024 ) > $memory ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-			throw new DomainException( __( 'Image exceeds available PHP memory.', 'wdg-local-webp-migrator' ) );
+			throw new DomainException( __( 'Image exceeds available PHP memory.', 'local-webp-converter-reference-migrator' ) );
 		}
 
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
@@ -539,7 +539,7 @@ final class WDG_WebP_Converter {
 			throw new DomainException(
 				sprintf(
 					/* translators: %s: MIME type */
-					__( 'GD cannot decode %s', 'wdg-local-webp-migrator' ),
+					__( 'GD cannot decode %s', 'local-webp-converter-reference-migrator' ),
 					(string) $info['mime']
 				)
 			);
@@ -559,7 +559,7 @@ final class WDG_WebP_Converter {
 		if ( false === $canvas ) {
 			imagedestroy( $src );
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-			throw new RuntimeException( __( 'GD could not allocate image canvas.', 'wdg-local-webp-migrator' ) );
+			throw new RuntimeException( __( 'GD could not allocate image canvas.', 'local-webp-converter-reference-migrator' ) );
 		}
 		imagealphablending( $canvas, false );
 		imagesavealpha( $canvas, true );
@@ -569,7 +569,7 @@ final class WDG_WebP_Converter {
 
 		try {
 			if ( ! imagewebp( $canvas, $temp, $quality ) ) {
-				throw new RuntimeException( __( 'GD WebP encoder failed.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'GD WebP encoder failed.', 'local-webp-converter-reference-migrator' ) );
 			}
 			return array( $w, $h );
 		} finally {
@@ -583,7 +583,7 @@ final class WDG_WebP_Converter {
 			if ( ! imageflip( $src, 4 === $orientation ? IMG_FLIP_VERTICAL : IMG_FLIP_HORIZONTAL ) ) {
 				imagedestroy( $src );
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new RuntimeException( __( 'GD EXIF reflection failed.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'GD EXIF reflection failed.', 'local-webp-converter-reference-migrator' ) );
 			}
 		}
 		$angles = array( 3 => 180, 5 => 90, 6 => -90, 7 => -90, 8 => 90 );
@@ -592,7 +592,7 @@ final class WDG_WebP_Converter {
 			imagedestroy( $src );
 			if ( ! $rotated ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new RuntimeException( __( 'GD EXIF rotation failed.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'GD EXIF rotation failed.', 'local-webp-converter-reference-migrator' ) );
 			}
 			$src = $rotated;
 		}
@@ -620,14 +620,14 @@ final class WDG_WebP_Converter {
 		);
 		if ( $wpdb->last_error ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-			throw new RuntimeException( __( 'Cannot read attachment metadata.', 'wdg-local-webp-migrator' ) );
+			throw new RuntimeException( __( 'Cannot read attachment metadata.', 'local-webp-converter-reference-migrator' ) );
 		}
 		if ( count( (array) $rows ) > 1 ) {
 			// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
 			throw new RuntimeException(
 				sprintf(
 					/* translators: %s: meta key name */
-					__( 'Duplicate attachment metadata: %s', 'wdg-local-webp-migrator' ),
+					__( 'Duplicate attachment metadata: %s', 'local-webp-converter-reference-migrator' ),
 					$key
 				)
 			);
@@ -656,24 +656,24 @@ final class WDG_WebP_Converter {
 		if ( $id > 0 ) {
 			if ( 'attachment' !== get_post_type( $id ) ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new DomainException( __( 'Attachment no longer exists.', 'wdg-local-webp-migrator' ) );
+				throw new DomainException( __( 'Attachment no longer exists.', 'local-webp-converter-reference-migrator' ) );
 			}
 			if ( 'image/webp' === get_post_mime_type( $id ) ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new DomainException( __( 'Already WebP.', 'wdg-local-webp-migrator' ) );
+				throw new DomainException( __( 'Already WebP.', 'local-webp-converter-reference-migrator' ) );
 			}
 			$file = self::one_meta( $id, '_wp_attached_file' );
 			$meta = self::one_meta( $id, '_wp_attachment_metadata' );
 			if ( ! $file ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new DomainException( __( 'Attachment has no local file record.', 'wdg-local-webp-migrator' ) );
+				throw new DomainException( __( 'Attachment has no local file record.', 'local-webp-converter-reference-migrator' ) );
 			}
 			$relative = (string) $file['meta_value'];
 			self::path( $relative );
 			$data = $meta ? maybe_unserialize( $meta['meta_value'] ) : array();
 			if ( ! is_array( $data ) ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-				throw new RuntimeException( __( 'Invalid attachment metadata.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Invalid attachment metadata.', 'local-webp-converter-reference-migrator' ) );
 			}
 			$plan['file_row'] = $file;
 			$plan['meta_row'] = $meta;
@@ -779,7 +779,7 @@ final class WDG_WebP_Converter {
 		$main = $map[ $plan['main'] ] ?? null;
 		if ( ! $main ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-			throw new RuntimeException( __( 'Main image has not been converted.', 'wdg-local-webp-migrator' ) );
+			throw new RuntimeException( __( 'Main image has not been converted.', 'local-webp-converter-reference-migrator' ) );
 		}
 
 		$maps_table = WDG_WebP_Store::table( 'maps' );
@@ -802,7 +802,7 @@ final class WDG_WebP_Converter {
 				throw new WDG_WebP_Conflict(
 					sprintf(
 						/* translators: %s: relative image path */
-						__( 'Image changed after its conversion checkpoint: %s', 'wdg-local-webp-migrator' ),
+						__( 'Image changed after its conversion checkpoint: %s', 'local-webp-converter-reference-migrator' ),
 						$old
 					)
 				);
@@ -811,7 +811,7 @@ final class WDG_WebP_Converter {
 			if ( empty( $record['active'] ) && ! empty( $settings['skip_if_larger'] ) && filesize( self::path( $new ) ) >= filesize( self::path( $old ) ) ) {
 				$skip_msg = sprintf(
 					/* translators: %s: relative image path */
-					__( 'Skipped because WebP output was not smaller than original: %s', 'wdg-local-webp-migrator' ),
+					__( 'Skipped because WebP output was not smaller than original: %s', 'local-webp-converter-reference-migrator' ),
 					$old
 				);
 				if ( $old === $plan['main'] ) {
@@ -833,14 +833,14 @@ final class WDG_WebP_Converter {
 		$tx_ok = ( false !== $iso_ok ) ? $wpdb->query( 'START TRANSACTION' ) : false;
 		if ( false === $tx_ok ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal plain-text exception; caught for JSON, textContent, escaped admin output, or WP-CLI. Escape at the output context.
-			throw new RuntimeException( __( 'Cannot start attachment transaction.', 'wdg-local-webp-migrator' ) );
+			throw new RuntimeException( __( 'Cannot start attachment transaction.', 'local-webp-converter-reference-migrator' ) );
 		}
 		try {
 			if ( $aid > 0 ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$rows = $wpdb->get_results( $wpdb->prepare( "SELECT meta_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id = %d FOR UPDATE", $aid ), ARRAY_A );
 				if ( $wpdb->last_error ) {
-					throw new RuntimeException( __( 'Cannot lock attachment metadata.', 'wdg-local-webp-migrator' ) );
+					throw new RuntimeException( __( 'Cannot lock attachment metadata.', 'local-webp-converter-reference-migrator' ) );
 				}
 				foreach ( array( '_wp_attached_file' => 'file_row', '_wp_attachment_metadata' => 'meta_row' ) as $key => $slot ) {
 					$current  = array_values( array_filter( (array) $rows, static function ( $row ) use ( $key ) { return $row['meta_key'] === $key; } ) );
@@ -849,7 +849,7 @@ final class WDG_WebP_Converter {
 						throw new WDG_WebP_Conflict(
 							sprintf(
 								/* translators: %s: meta key name */
-								__( 'Attachment metadata changed after planning: %s', 'wdg-local-webp-migrator' ),
+								__( 'Attachment metadata changed after planning: %s', 'local-webp-converter-reference-migrator' ),
 								$key
 							)
 						);
@@ -898,7 +898,7 @@ final class WDG_WebP_Converter {
 				if ( $old !== $new ) {
 					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 					if ( false === $wpdb->update( $maps_table, array( 'active' => 1 ), array( 'source_hash' => hash( 'sha256', $old ) ) ) ) {
-						throw new RuntimeException( __( 'Cannot activate URL mapping.', 'wdg-local-webp-migrator' ) );
+						throw new RuntimeException( __( 'Cannot activate URL mapping.', 'local-webp-converter-reference-migrator' ) );
 					}
 				}
 			}
@@ -914,7 +914,7 @@ final class WDG_WebP_Converter {
 
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			if ( false === $wpdb->query( 'COMMIT' ) ) {
-				throw new RuntimeException( __( 'Commit failed.', 'wdg-local-webp-migrator' ) );
+				throw new RuntimeException( __( 'Commit failed.', 'local-webp-converter-reference-migrator' ) );
 			}
 		} catch ( Throwable $e ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
