@@ -1,0 +1,194 @@
+# Copyright (C) 2026 Marc Geppert (Webdesign Geppert)
+# This file is distributed under the GPL-2.0-or-later.
+
+msgid ""
+msgstr "Project-Id-Version: Local WebP Converter & Reference Migrator 1.1.0\nReport-Msgid-Bugs-To: https://webdesign-geppert.de/plugins/wdg-local-webp-migrator/\nPOT-Creation-Date: 2026-12-20 07:15+0100\nPO-Revision-Date: 2026-12-20 07:15+0100\nLast-Translator: Marc Geppert <marc@webdesign-geppert.com>\nLanguage-Team: Webdesign Geppert\nLanguage: \nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\nX-Domain: wdg-local-webp-migrator\n"
+
+msgid "Every Minute (Local WebP Queue)"
+msgstr ""
+
+msgid "Worker interrupted three times; please check PHP memory and execution limits."
+msgstr ""
+
+msgid "Local WebP Migrator"
+msgstr ""
+
+msgid "Local WebP"
+msgstr ""
+
+msgid "Rollback in progress…"
+msgstr ""
+
+msgid "Paused"
+msgstr ""
+
+msgid "Scanning Media Library…"
+msgstr ""
+
+msgid "Converting images…"
+msgstr ""
+
+msgid "Updating database references…"
+msgstr ""
+
+msgid "Queue empty — full library scan not started yet"
+msgstr ""
+
+msgid "Completed with notices — please review below"
+msgstr ""
+
+msgid "All caught up"
+msgstr ""
+
+msgid "Click \"Scan & Convert All Existing Images\" to queue your existing media library. Existing WebP attachments are skipped automatically."
+msgstr ""
+
+msgid "Converted Files"
+msgstr ""
+
+msgid "Image Payload Saved"
+msgstr ""
+
+msgid "Pending Queue"
+msgstr ""
+
+msgid "Skipped / Notices"
+msgstr ""
+
+msgid "Original files stay on disk as safe fallbacks; savings reflect transfer payload reduction, not reclaimed disk space."
+msgstr ""
+
+msgid "Database fields updated in current sweep:"
+msgstr ""
+
+msgid "Completed jobs:"
+msgstr ""
+
+msgid "Missing: %1$d · Errors: %2$d · Skipped: %3$d · Conflicts: %4$d"
+msgstr ""
+
+msgid "Last error:"
+msgstr ""
+
+msgid "Recent Notices & Skipped Files"
+msgstr ""
+
+msgid "Attachment #%d"
+msgstr ""
+
+msgid "File"
+msgstr ""
+
+msgid "Session expired — please reload the page."
+msgstr ""
+
+msgid "Connection interrupted. Progress is saved on the server."
+msgstr ""
+
+msgid "Reload page"
+msgstr ""
+
+msgid "Retry connection"
+msgstr ""
+
+msgid "Restore recorded WebP database references and attachment metadata? Later manual edits will not be overwritten."
+msgstr ""
+
+msgid "smaller"
+msgstr ""
+
+msgid "Insufficient permissions."
+msgstr ""
+
+msgid "Local WebP Converter & Reference Migrator"
+msgstr ""
+
+msgid "Settings saved."
+msgstr ""
+
+msgid "Neither PHP Imagick nor GD with WebP support was detected on this server. Please enable WebP support in PHP before starting conversion."
+msgstr ""
+
+msgid "WP-Cron is disabled on this site. Keep this page open during migration or run the WP-CLI worker (`wp wdg-webp run`) via a server cron job."
+msgstr ""
+
+msgid "Active encoder: %1$s · WebP quality: %2$d · Attachment IDs, alt text, and transparency are preserved · Original files stay safely on disk."
+msgstr ""
+
+msgid "Migration Queue & Live Status"
+msgstr ""
+
+msgid "Scan & Convert All Existing Images"
+msgstr ""
+
+msgid "Pause"
+msgstr ""
+
+msgid "Resume"
+msgstr ""
+
+msgid "Retry Skipped / Errors"
+msgstr ""
+
+msgid "Re-Scan DB References"
+msgstr ""
+
+msgid "Rollback DB Changes"
+msgstr ""
+
+msgid "Loading status…"
+msgstr ""
+
+msgid "Conversion Settings"
+msgstr ""
+
+msgid "Quality applies to new files. Existing converted files retain their original quality. The size guard also checks cached files before first activation; already active mappings remain unchanged."
+msgstr ""
+
+msgid "WebP Quality (50–100)"
+msgstr ""
+
+msgid "Recommended: 80–85 for a strong balance of crisp visual quality and small file size."
+msgstr ""
+
+msgid "Max Image Size (Megapixels)"
+msgstr ""
+
+msgid "Protects PHP memory by skipping oversized raw files above this megapixel threshold (default: 16 MP)."
+msgstr ""
+
+msgid "Optimization Guards"
+msgstr ""
+
+msgid "Skip conversion if the WebP file is not smaller than the original"
+msgstr ""
+
+msgid "Automatically queue newly uploaded media"
+msgstr ""
+
+msgid "Rewrite remaining old image URLs in rendered frontend HTML/inline CSS as a fallback"
+msgstr ""
+
+msgid "Uninstall Cleanup"
+msgstr ""
+
+msgid "Remove plugin database tables and options on uninstall (never deletes your image files)"
+msgstr ""
+
+msgid "Save Settings"
+msgstr ""
+
+msgid "Developed by %s · 100%% local WebP conversion without external APIs or credit limits."
+msgstr ""
+
+msgid "Reference transaction could not start. Retry the reference sweep."
+msgstr ""
+
+msgid "Reference commit could not be confirmed. Retry the reference sweep."
+msgstr ""
+
+msgid "The media scan could not reset the conversion queue. Please try again."
+msgstr ""
+
+msgid "The conversion queue could not be reset for retry. Please try again."
+msgstr ""
